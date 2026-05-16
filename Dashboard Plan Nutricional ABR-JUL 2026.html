@@ -1,0 +1,5533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan Nutricional · Abacus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Besley:ital,wght@0,400..900;1,400..900&family=JetBrains+Mono:wght@400;500;600&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #F2EDE3;
+  --paper: #FBF7EF;
+  --paper-2: #FFFCF5;
+  --ink: #1A1613;
+  --ink-soft: #3E342C;
+  --ink-faded: #766B5F;  /* Darkened from #8A7E72 for WCAG AA compliance (5.05:1 on cream) */
+  --forest: #2D4A2B;
+  --forest-light: #4A6D47;
+  --sage: #A7B89E;
+  --sage-pale: #D4DDC9;
+  --terracotta: #B4532E;  /* Darkened from #BE5A3C for WCAG AA compliance (4.87:1 on cream) */
+  --terracotta-light: #D48668;
+  --amber: #C8964E;
+  --amber-pale: #E8D4A8;
+  --burgundy: #6B2E2E;
+  --blush: #E8C8BE;
+  --amber-text: #8A6824;  /* AA-compliant amber for text (5.10:1 on cream) */
+  --stone: #E5DDD0;
+  --line: rgba(26, 22, 19, 0.08);
+  --line-strong: rgba(26, 22, 19, 0.18);
+
+  /* Type scale tokens — semantic naming (use these instead of raw rem) */
+  --text-micro: 0.75rem;    /* 12px — tiny labels, monospace meta */
+  --text-small: 0.8125rem;  /* 13px — small supporting labels */
+  --text-caption: 0.875rem; /* 14px — captions, item names */
+  --text-body: 1rem;        /* 16px — body default */
+  --text-lead: 1.125rem;    /* 18px — section description, lead paragraphs */
+  --text-h4: 1.25rem;       /* 20px */
+  --text-h3: 1.5rem;        /* 24px */
+  --text-h2: 2rem;          /* 32px */
+  --text-display-sm: 2.75rem;  /* 44px */
+  --text-display-md: 4rem;     /* 64px */
+  --text-display-lg: 6rem;     /* 96px */
+  
+  /* Line-height tokens */
+  --lh-display: 0.9;
+  --lh-heading: 1.15;
+  --lh-body: 1.55;
+  --lh-relaxed: 1.6;
+
+  /* Spacing scale tokens — 4-base grid with semantic names */
+  --space-xs: 4px;    /* inline micro-gap, border-radius small */
+  --space-sm: 8px;    /* default tight gap */
+  --space-md: 12px;   /* standard gap between siblings */
+  --space-lg: 16px;   /* card internal padding default */
+  --space-xl: 20px;   /* larger gap, card lg padding */
+  --space-2xl: 24px;  /* between related groups */
+  --space-3xl: 32px;  /* between distinct subsections */
+  --space-4xl: 48px;  /* section-header to content */
+  --space-5xl: 64px;  /* major layout gaps */
+  --space-6xl: 96px;  /* section vertical padding */
+  --space-7xl: 128px; /* dramatic vertical breaks */
+  
+  
+
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+
+
+/* ====================== OVERDRIVE — @property animations ====================== */
+@property --bg-shift-y {
+  syntax: "<percentage>";
+  initial-value: 0%;
+  inherits: true;
+}
+
+@property --bg-shift-x {
+  syntax: "<percentage>";
+  initial-value: 0%;
+  inherits: true;
+}
+
+@property --reveal-x {
+  syntax: "<length>";
+  initial-value: 0px;
+  inherits: false;
+}
+
+/* Mobile touch refinement */
+* { -webkit-tap-highlight-color: transparent; }
+button, .week-tab, .milestone, .shop-item, .shopping-reset, .week-toggle-btn, .prep-step, .prep-reset {
+  -webkit-tap-highlight-color: rgba(180, 83, 46, 0.1);
+}
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'Geist', -apple-system, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-image: 
+    radial-gradient(circle at 20% 10%, rgba(200, 150, 78, 0.04) 0%, transparent 40%),
+    radial-gradient(circle at 80% 60%, rgba(45, 74, 43, 0.03) 0%, transparent 40%);
+}
+
+/* Noise texture overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 var(--space-3xl);
+  position: relative;
+  z-index: 2;
+}
+
+
+/* ====================== MEAL PREP ====================== */
+.prep-cycle-toggle {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 28px;
+  padding: 20px 24px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  flex-wrap: wrap;
+}
+.prep-cycle-label {
+  font-family: 'Besley', serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--ink-soft);
+  letter-spacing: -0.01em;
+}
+.prep-cycle-label::before {
+  content: '◆';
+  margin-right: 10px;
+  color: var(--forest);
+  font-size: 0.75rem;
+  font-style: normal;
+}
+.prep-cycle-buttons {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  background: var(--cream);
+  border-radius: 100px;
+  border: 1px solid var(--line);
+}
+.prep-cycle-btn {
+  padding: 12px 22px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-family: 'Besley', serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--ink-soft);
+  border-radius: 100px;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.prep-cycle-btn:hover { color: var(--ink); }
+.prep-cycle-btn.active {
+  background: var(--forest);
+  color: var(--paper-2);
+  box-shadow: 0 2px 8px rgba(45, 74, 43, 0.2);
+}
+.prep-cycle-meta {
+  font-size: 0.75rem;
+  color: var(--ink-faded);
+  font-family: 'JetBrains Mono', monospace;
+  margin-left: auto;
+}
+.prep-panel { display: none; }
+.prep-panel.active { display: block; }
+.prep-intro {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 16px 20px;
+  margin-bottom: 28px;
+  font-family: 'Besley', serif;
+  font-style: italic;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+.prep-intro strong { font-style: normal; color: var(--ink); font-weight: 500; }
+.prep-steps-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--ink-faded);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-bottom: 16px;
+}
+.prep-steps {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+.prep-step {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  border-bottom: 1px solid var(--line);
+}
+.prep-step:last-child { border-bottom: none; }
+.prep-step-num {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 20px 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--ink-faded);
+  border-right: 1px solid var(--line);
+  background: var(--cream);
+}
+.prep-step-num.star-step { color: var(--amber-text); font-size: 1rem; }
+.prep-step-body { padding: 16px 20px; }
+.prep-step-action {
+  font-family: 'Besley', serif;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--ink);
+  margin-bottom: 6px;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+}
+.prep-step-detail {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--forest-light);
+  margin-bottom: 4px;
+  line-height: 1.5;
+}
+.prep-step-time {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--ink-faded);
+}
+.prep-footer {
+  background: var(--sage-pale);
+  border: 1px solid var(--sage);
+  border-radius: 4px;
+  padding: 16px 20px;
+  font-family: 'Besley', serif;
+  font-style: italic;
+  font-size: 0.9rem;
+  color: var(--forest);
+  line-height: 1.55;
+}
+.prep-footer strong { font-style: normal; color: var(--forest); font-weight: 600; }
+
+/* checkable steps */
+.prep-step {
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease;
+  user-select: none;
+}
+.prep-step:hover { background: var(--paper-2); }
+.prep-step input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.prep-step:has(input:checked) {
+  background: rgba(212, 221, 201, 0.25);
+  border-color: rgba(167, 184, 158, 0.4);
+}
+.prep-step:has(input:checked) .prep-step-num {
+  color: var(--forest);
+  font-size: 1rem;
+}
+.prep-step:has(input:checked) .prep-step-action {
+  text-decoration: line-through;
+  text-decoration-color: var(--forest);
+  text-decoration-thickness: 1.5px;
+  color: var(--ink-faded);
+  opacity: 0.7;
+}
+.prep-step:has(input:checked) .prep-step-detail,
+.prep-step:has(input:checked) .prep-step-time {
+  opacity: 0.45;
+}
+/* progress bar */
+.prep-progress {
+  margin-bottom: 20px;
+}
+.prep-progress-bar-outer {
+  height: 4px;
+  background: var(--stone);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.prep-progress-bar-fill {
+  height: 100%;
+  background: var(--forest);
+  border-radius: 2px;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.prep-progress-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.prep-progress-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--ink-faded);
+  font-variant-numeric: tabular-nums;
+}
+.prep-progress-count strong { color: var(--ink); font-weight: 600; }
+.prep-progress-label {
+  font-family: 'Besley', serif;
+  font-style: italic;
+  font-size: 0.8125rem;
+  color: var(--ink-faded);
+  letter-spacing: -0.01em;
+}
+.prep-progress-label.done { color: var(--forest); }
+.prep-reset {
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 8px 16px;
+  font-family: 'Besley', serif;
+  font-style: italic;
+  font-size: 0.8125rem;
+  color: var(--ink-faded);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+  letter-spacing: -0.01em;
+}
+.prep-reset:hover { border-color: var(--terracotta); color: var(--terracotta); }
+.prep-reset svg { width: 14px; height: 14px; }
+.prep-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  gap: 16px;
+}
+
+/* ====================== A11Y BASELINE ====================== */
+*:focus { outline: none; }
+
+:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 3px;
+  border-radius: 2px;
+  transition: outline-offset 0.15s ease;
+}
+
+button:focus-visible,
+.week-tab:focus-visible,
+.week-toggle-btn:focus-visible,
+.milestone:focus-visible,
+.shopping-reset:focus-visible {
+  outline: 2px solid var(--forest);
+  outline-offset: 3px;
+}
+
+.shop-item:has(input:focus-visible) {
+  outline: 2px solid var(--forest);
+  outline-offset: 3px;
+}
+
+.shop-item:focus-within .custom-check {
+  border-color: var(--forest);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal { opacity: 1 !important; transform: none !important; }
+  .meal-card, .lab-card, .shop-item { opacity: 1 !important; transform: none !important; }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+
+/* ====================== TOAST ====================== */
+.toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(24px);
+  opacity: 0;
+  background: var(--ink);
+  color: var(--paper-2);
+  padding: 14px 20px;
+  border-radius: 100px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 12px 40px rgba(26, 22, 19, 0.25);
+  z-index: 1000;
+  transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: 'Besley', serif;
+  font-size: 0.875rem;
+  letter-spacing: -0.01em;
+  max-width: calc(100vw - 32px);
+}
+
+.toast.visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.toast-text {
+  padding: 0 4px;
+}
+
+.toast-undo {
+  background: var(--terracotta);
+  color: var(--paper-2);
+  border: none;
+  padding: 8px 16px;
+  border-radius: 100px;
+  font-family: 'Besley', serif;
+  font-size: 0.8125rem;
+  font-style: italic;
+  cursor: pointer;
+  letter-spacing: -0.01em;
+  transition: background 0.2s ease;
+}
+
+.toast-undo:hover { background: var(--terracotta-light); }
+.toast-undo:focus-visible {
+  outline: 2px solid var(--paper-2);
+  outline-offset: 2px;
+}
+
+/* ====================== LAB HERO CARD ====================== */
+.lab-card.hero {
+  grid-column: span 2;
+  background: linear-gradient(135deg, var(--paper-2) 0%, var(--blush) 200%);
+  border: 1px solid var(--terracotta);
+  padding: 32px 40px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  align-items: center;
+}
+
+.lab-card.hero .lab-content-left,
+.lab-card.hero .lab-content-right {
+  display: flex;
+  flex-direction: column;
+}
+
+.lab-card.hero .lab-name {
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+
+.lab-card.hero .lab-desc {
+  font-size: 0.875rem;
+  margin-bottom: 20px;
+}
+
+.lab-card.hero .lab-value {
+  font-size: 6rem;
+  line-height: 0.9;
+  margin-bottom: 0;
+}
+
+.lab-card.hero .lab-unit {
+  font-size: 0.875rem;
+  margin-left: 6px;
+}
+
+.lab-card.hero .lab-target {
+  font-size: 0.875rem;
+  margin-top: 8px;
+  margin-bottom: 16px;
+}
+
+.lab-card.hero .lab-bar {
+  height: 8px;
+  margin-bottom: 16px;
+}
+
+.lab-card.hero .lab-status {
+  display: inline-block;
+  margin-top: 12px;
+  font-family: 'Besley', serif;
+  font-style: italic;
+  font-size: 0.8125rem;
+  letter-spacing: -0.01em;
+  padding: 4px 12px;
+  border-radius: 100px;
+  font-weight: 500;
+}
+
+.lab-card.hero::before {
+  content: 'PRIORIDAD · #1';
+  top: 18px;
+  right: 18px;
+  font-size: 0.75rem;
+}
+
+@media (max-width: 900px) {
+  .lab-card.hero {
+    grid-column: span 2;
+    grid-template-columns: 1fr;
+    padding: 28px;
+  }
+  .lab-card.hero .lab-value { font-size: 4.5rem; }
+}
+
+@media (max-width: 700px) {
+  .lab-card.hero { grid-column: span 1; }
+}
+
+
+
+/* Skip-to-content link — accessibility (WCAG 2.4.1) */
+.skip-link {
+  position: absolute;
+  top: -60px;
+  left: var(--space-3xl);
+  background: var(--ink);
+  color: var(--cream);
+  padding: 12px 20px;
+  z-index: 200;
+  font-family: 'Geist', -apple-system, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  border-radius: 4px;
+  text-decoration: none;
+  transition: top 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.skip-link:focus-visible {
+  top: var(--space-md);
+  outline: 2px solid var(--forest);
+  outline-offset: 3px;
+}
+
+/* Tabular numerals for data — ensures vertical alignment of numbers */
+.lab-value, .lab-card.hero .lab-value,
+.goal-target, .goal-current,
+.macro-value, .macro-fill-value,
+.donut-calories,
+.hero-metrics-strip strong,
+.progress-count,
+.shopping-cat-progress,
+.priority-num,
+.cat-num, .section-number,
+.item-qty,
+.supp-dose {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Besley italic display — enable stylistic set 1 + discretionary ligatures
+   for richer editorial italics */
+.hero-title em,
+.section-title em,
+.panel-title em,
+.today-eye,
+.hero-description,
+.supp-status-tag {
+  font-feature-settings: "ss01" 1, "calt" 1;
+}
+
+/* ====================== HEADER ====================== */
+.header {
+  padding: 48px 0 32px;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+}
+
+.header-grid {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 48px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: 'Besley', serif;
+  font-weight: 500;
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+}
+
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  background: var(--forest);
+  border-radius: 50%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cream);
+  font-family: 'Besley', serif;
+  font-weight: 600;
+  font-size: 1rem;
+  font-style: italic;
+}
+/* Brand mark easter egg — click to spin */
+.brand-mark {
+  cursor: pointer;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.brand-mark.spun {
+  transform: rotate(360deg);
+}
+
+
+
+.brand-mark::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border: 1px solid var(--forest);
+  border-radius: 50%;
+  opacity: 0.3;
+}
+
+.header-meta {
+  display: flex;
+  gap: 28px;
+  font-family: 'Besley', serif;
+  font-style: italic;
+  font-size: 0.875rem;
+  color: var(--ink-faded);
+  justify-content: flex-end;
+  letter-spacing: -0.01em;
+}
+
+.header-meta strong {
+  color: var(--ink);
+  font-weight: 500;
+  font-style: normal;
+}
+
+.hero {
+  padding: 64px 0 80px;
+  position: relative;
+  border-bottom: 1px solid var(--line);
+}
+
+.hero-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-family: 'Besley', serif;
+  font-style: italic;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  color: var(--terracotta);
+  margin-bottom: 28px;
+  opacity: 0;
+  animation: fadeSlide 0.8s ease forwards;
+}
+
+.hero-label::before {
+  content: '';
+  width: 32px;
+  height: 1px;
+  background: var(--terracotta);
+}
+
+.hero-title {
+  font-family: 'Besley', serif;
+  font-size: clamp(56px, 9vw, 128px);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  font-weight: 300;
+  color: var(--ink);
+  margin-bottom: 32px;
+  opacity: 1;
+}
+
+.hero-title em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--forest);
+}
+.hero-line {
+  display: block;
+  opacity: 0;
+  transform: translateY(24px);
+  animation: fadeSlide 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.hero-line:nth-child(1) { animation-delay: 0.1s; }
+.hero-line:nth-child(2) { animation-delay: 0.25s; }
+.hero-line:nth-child(3) { animation-delay: 0.4s; }
+
+
+.hero-title small {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8125rem;
+  color: var(--ink-faded);
+  letter-spacing: 0;
+  font-weight: 400;
+  margin-left: 16px;
+  vertical-align: 0.6em;
+  padding: 4px 12px;
+  background: var(--paper-2);
+  border-radius: 100px;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.hero-tagline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 48px;
+  margin-top: 48px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+  opacity: 0;
+  animation: fadeSlide 1s cubic-bezier(0.16, 1, 0.3, 1) 0.7s forwards;
+}
+
+.hero-description {
+  font-family: 'Besley', serif;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  max-width: 58ch;
+  font-weight: 400;
+  font-style: italic;
+}
+
+.hero-metrics-strip {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--ink-faded);
+  letter-spacing: 0.02em;
+}
+
+.hero-metrics-strip strong {
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  margin-right: 4px;
+}
+
+.hero-metrics-strip span {
+  display: flex;
+  align-items: baseline;
+}
+
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ====================== SECTION ====================== */
+.section {
+  padding: var(--space-6xl) 0;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1200px;
+}
+
+.section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 56px;
+  gap: var(--space-4xl);
+}
+
+.section-number {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--ink-faded);
+  }
+
+.section-title {
+  font-family: 'Besley', serif;
+  font-size: clamp(36px, 5vw, 64px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-weight: 300;
+  color: var(--ink);
+  flex: 1;
+  max-width: 700px;
+}
+
+.section-title em {
+  font-style: italic;
+  color: var(--forest);
+  font-weight: 400;
+}
+
+.section-description {
+  max-width: 55ch;
+  font-family: 'Besley', serif;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  font-weight: 300;
+}
+
+/* ====================== LABS ====================== */
+.labs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.lab-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 28px;
+  border-radius: 4px;
+  position: relative;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  overflow: hidden;
+}
+
+.lab-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(26, 22, 19, 0.06);
+}
+
+.lab-card.priority {
+  background: var(--paper-2);
+  border-color: var(--terracotta);
+  box-shadow: 0 0 0 1px var(--terracotta);
+}
+
+.lab-card.priority::before {
+  content: 'PRIORIDAD';
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  font-size: 0.75rem;
+  color: var(--terracotta);
+  background: var(--blush);
+  padding: 4px 8px;
+  border-radius: 2px;
+  font-weight: 600;
+}
+
+.lab-name {
+  font-family: 'Besley', serif;
+  font-size: 1.125rem;
+  font-weight: 400;
+  color: var(--ink);
+  margin-bottom: 4px;
+  letter-spacing: -0.01em;
+}
+
+.lab-desc {
+  font-size: 0.75rem;
+  color: var(--ink-faded);
+  margin-bottom: 20px;
+}
+
+.lab-value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.lab-value {
+  font-family: 'Besley', serif;
+  font-size: 3rem;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.lab-unit {
+  font-size: 0.8125rem;
+  color: var(--ink-faded);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.lab-target {
+  font-size: 0.75rem;
+  color: var(--ink-faded);
+  margin-bottom: 16px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.lab-target strong {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.lab-bar {
+  height: 6px;
+  background: var(--stone);
+  border-radius: 3px;
+  position: relative;
+  overflow: hidden;
+  margin-top: auto;
+}
+
+.lab-bar-zones {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.lab-bar-zones > div {
+  height: 100%;
+}
+
+.lab-bar-marker {
+  position: absolute;
+  top: -4px;
+  width: 3px;
+  height: 14px;
+  background: var(--ink);
+  border-radius: 1px;
+  transform: translateX(-50%);
+  transition: left 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity: 0;
+  transform: scale(0.3);
+  transform-origin: center center;
+  transition: opacity 0.5s ease, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.section.in .lab-bar-marker {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.section.in .lab-card:nth-child(1) .lab-bar-marker { transition-delay: 0.15s; }
+.section.in .lab-card:nth-child(2) .lab-bar-marker { transition-delay: 0.22s; }
+.section.in .lab-card:nth-child(3) .lab-bar-marker { transition-delay: 0.29s; }
+.section.in .lab-card:nth-child(4) .lab-bar-marker { transition-delay: 0.36s; }
+.section.in .lab-card:nth-child(5) .lab-bar-marker { transition-delay: 0.43s; }
+.section.in .lab-card:nth-child(6) .lab-bar-marker { transition-delay: 0.5s; }
+.section.in .lab-card:nth-child(7) .lab-bar-marker { transition-delay: 0.57s; }
+.section.in .lab-card:nth-child(8) .lab-bar-marker { transition-delay: 0.64s; }
+.section.in .lab-card:nth-child(9) .lab-bar-marker { transition-delay: 0.71s; }
+
+.lab-bar-marker::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  opacity: 0.2;
+}
+
+.lab-status {
+  display: inline-block;
+  margin-top: 12px;
+  font-family: 'Besley', serif;
+  font-style: italic;
+  font-size: 0.8125rem;
+  letter-spacing: -0.01em;
+  padding: 4px 12px;
+  border-radius: 100px;
+  font-weight: 500;
+}
+
+.status-high { background: var(--blush); color: var(--burgundy); }
+.status-ok { background: var(--sage-pale); color: var(--forest); }
+.status-watch { background: var(--amber-pale); color: #7A5B1F; }
+.status-excellent { background: var(--forest); color: var(--cream); }
+
+/* ====================== MACROS ====================== */
+.macros-layout {
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  gap: 48px;
+  align-items: start;
+}
+
+.macros-visual {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 40px;
+  border-radius: 4px;
+  text-align: center;
+  position: relative;
+}
+
+.donut-wrap {
+  position: relative;
+  width: 280px;
+  height: 280px;
+  margin: 0 auto 24px;
+}
+
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.donut-calories {
+  font-family: 'Besley', serif;
+  font-size: 3.5rem;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.donut-label {
+  font-family: 'Besley', serif;
+  font-style: italic;
+  font-size: 0.8125rem;
+  color: var(--ink-faded);
+  margin-top: 4px;
+  letter-spacing: -0.01em;
+}
+
+.donut-deficit {
+  margin-top: 10px;
+  font-size: 0.75rem;
+  color: var(--terracotta);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.macros-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.macro-row {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 20px;
+}
+
+.macro-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+
+.macro-name {
+  font-family: 'Besley', serif;
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.macro-name .g {
+  color: var(--ink-faded);
+  font-size: 0.875rem;
+  margin-left: 8px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.macro-percent {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8125rem;
+  color: var(--ink-faded);
+}
+
+.macro-bar-wrap {
+  height: 4px;
+  background: var(--stone);
+  border-radius: 2px;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+
+.macro-bar-fill {
+  height: 100%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  border-radius: 2px;
+  transition: transform 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.macro-note {
+  font-size: 0.75rem;
+  color: var(--ink-faded);
+  line-height: 1.5;
+}
+
+
+/* ====================== TODAY INDICATOR ====================== */
+.today-card {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 18px;
+  padding: 14px 22px;
+  margin-bottom: 24px;
+  background: linear-gradient(95deg, var(--sage-pale) 0%, var(--paper-2) 85%);
+  border-radius: 100px;
+  box-shadow: 0 2px 10px rgba(45, 74, 43, 0.07);
+  flex-wrap: wrap;
+  opacity: 0;
+  transform: translateY(8px) scale(0.98);
+  transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: 0.2s;
+}
+
+.section.in .today-card {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.today-eye {
+  font-family: 'Besley', serif;
+  font-style: italic;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--terracotta);
+  font-weight: 600;
+}
+
+.today-day {
+  font-family: 'Besley', serif;
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: -0.015em;
+}
+
+.today-cycle {
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+  font-family: 'JetBrains Mono', monospace;
+  opacity: 0.75;
+}
+
+.today-cycle::before {
+  content: '//';
+  margin-right: 6px;
+  color: var(--ink-faded);
+}
+
+
+.today-badge {
+  font-family: 'Besley', serif;
+  font-style: italic;
+  font-size: 0.8125rem;
+  color: var(--terracotta);
+  padding: 3px 10px;
+  background: var(--blush);
+  border-radius: 100px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  animation: todayBadgeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes todayBadgeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8) rotate(-6deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+
+
+
+/* Visual marker on the current day tab */
+.week-tab.is-today {
+  position: relative;
+}
+.week-tab.is-today::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--terracotta);
+  animation: todayPulse 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes todayPulse {
+  0%, 100% { 
+    box-shadow: 0 0 0 0 rgba(180, 83, 46, 0.55);
+  }
+  70% { 
+    box-shadow: 0 0 0 7px rgba(180, 83, 46, 0);
+  }
+}
+.week-tab.is-today.active::after {
+  background: var(--paper-2);
+}
+
+/* ====================== WEEK MENU ====================== */
+.week-toggle {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 28px;
+  padding: 20px 24px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  flex-wrap: wrap;
+}
+
+.week-toggle-label {
+  font-family: 'Besley', serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--ink-soft);
+  letter-spacing: -0.01em;
+}
+
+.week-toggle-label::before {
+  content: '◆';
+  margin-right: 10px;
+  color: var(--terracotta);
+  font-size: 0.75rem;
+  font-style: normal;
+}
+
+.week-toggle-buttons {
+  display: flex;
+  gap: 6px;
+  padding: 4px;
+  background: var(--cream);
+  border-radius: 100px;
+  border: 1px solid var(--line);
+}
+
+.week-toggle-btn {
+  padding: 12px 22px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-family: 'Besley', serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--ink-soft);
+  border-radius: 100px;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+}
+
+.week-toggle-btn:hover { color: var(--ink); }
+
+.week-toggle-btn.active {
+  background: var(--forest);
+  color: var(--paper-2);
+  box-shadow: 0 2px 8px rgba(45, 74, 43, 0.2);
+}
+
+.week-toggle-meta {
+  font-size: 0.75rem;
+  color: var(--ink-faded);
+  font-family: 'JetBrains Mono', monospace;
+  margin-left: auto;
+}
+
+.week-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 32px;
+  padding: 4px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  width: fit-content;
+}
+
+.week-tab {
+  padding: 14px 20px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-family: 'Besley', serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--ink-soft);
+  border-radius: 3px;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.week-tab:hover { color: var(--ink); }
+
+.week-tab.active {
+  background: var(--ink);
+  color: var(--paper-2);
+}
+
+.week-tab .day-num {
+  display: block;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 2px;
+  opacity: 0.6;
+}
+
+.meals-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  min-height: 420px;
+}
+
+.meal-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 24px;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  opacity: 0;
+  transform: translateY(12px);
+  animation: mealIn 0.5s ease forwards;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Disable mealIn entrance during View Transitions — the browser handles the crossfade */
+:root[data-transitioning] .meal-card {
+  animation: none !important;
+  opacity: 1;
+  transform: none;
+}
+
+.meal-card:nth-child(1) { animation-delay: 0s; }
+.meal-card:nth-child(2) { animation-delay: 0.08s; }
+.meal-card:nth-child(3) { animation-delay: 0.16s; }
+.meal-card:nth-child(4) { animation-delay: 0.24s; }
+
+.meal-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 28px rgba(26, 22, 19, 0.08);
+}
+
+@keyframes mealIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.meal-card.salmon {
+  background: linear-gradient(180deg, var(--paper-2) 0%, var(--blush) 200%);
+  border-color: var(--terracotta);
+}
+
+.meal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--line-strong);
+}
+
+.meal-time {
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-faded);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.meal-icon {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cream);
+  border-radius: 50%;
+  font-family: 'Besley', serif;
+  font-style: italic;
+  font-size: 0.875rem;
+  color: var(--forest);
+}
+
+.meal-title {
+  font-family: 'Besley', serif;
+  font-size: 1.375rem;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+
+.meal-items {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.meal-items li {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  padding-left: 14px;
+  position: relative;
+}
+
+.meal-items li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 4px;
+  height: 4px;
+  background: var(--sage);
+  border-radius: 50%;
+}
+
+.meal-badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--terracotta);
+  font-weight: 600;
+}
+
+/* ====================== PRIORITY FOODS ====================== */
+.priority-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.priority-col {
+  padding: 32px;
+  border-radius: 6px;
+  min-height: 480px;
+  position: relative;
+  overflow: hidden;
+}
+
+.priority-col.go {
+  background: linear-gradient(160deg, var(--sage-pale) 0%, var(--paper-2) 100%);
+  border: 1px solid var(--sage);
+}
+
+.priority-col.slow {
+  background: linear-gradient(160deg, var(--amber-pale) 0%, var(--paper-2) 100%);
+  border: 1px solid var(--amber);
+}
+
+.priority-col.stop {
+  background: linear-gradient(160deg, var(--blush) 0%, var(--paper-2) 100%);
+  border: 1px solid var(--terracotta);
+}
+
+.priority-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(26, 22, 19, 0.12);
+}
+
+.priority-label {
+  font-family: 'Besley', serif;
+  font-style: italic;
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+}
+
+.go .priority-label { color: var(--forest); }
+.slow .priority-label { color: #8A6824; }
+.stop .priority-label { color: var(--burgundy); }
+
+.priority-num {
+  font-family: 'Besley', serif;
+  font-size: 4rem;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  opacity: 0.18;
+}
+
+.priority-tagline {
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+  margin-bottom: 24px;
+  font-style: italic;
+  font-family: 'Besley', serif;
+}
+
+.food-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.food-tag {
+  padding: 8px 14px;
+  background: var(--paper-2);
+  border: 1px solid rgba(26, 22, 19, 0.1);
+  border-radius: 100px;
+  font-size: 0.8125rem;
+  color: var(--ink);
+  font-family: 'Besley', serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  transition: all 0.25s ease;
+  cursor: default;
+}
+
+.food-tag:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(26, 22, 19, 0.08);
+}
+
+.stop .food-tag {
+  text-decoration: line-through;
+  text-decoration-color: var(--terracotta);
+  text-decoration-thickness: 1px;
+}
+
+/* ====================== SHOPPING LIST ====================== */
+.shopping-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 40px;
+  padding: 28px 32px;
+  background: linear-gradient(135deg, var(--paper-2) 0%, var(--paper) 100%);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  flex-wrap: wrap;
+}
+
+.shopping-progress {
+  flex: 1;
+  min-width: 300px;
+}
+
+.progress-bar-outer {
+  height: 10px;
+  background: var(--stone);
+  border-radius: 100px;
+  overflow: hidden;
+  position: relative;
+  margin-bottom: 10px;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--forest) 0%, var(--forest-light) 100%);
+  border-radius: 100px;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+}
+
+.progress-bar-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 20px;
+  background: linear-gradient(90deg, transparent, rgba(255, 252, 245, 0.3));
+  border-radius: 100px;
+}
+
+.progress-text-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.progress-count {
+  font-family: 'Besley', serif;
+  font-size: 1.375rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.progress-count strong {
+  color: var(--forest);
+  font-weight: 500;
+}
+
+.progress-label {
+  font-family: 'Besley', serif;
+  font-style: italic;
+  font-size: 0.8125rem;
+  color: var(--ink-faded);
+  letter-spacing: -0.01em;
+}
+
+.shopping-reset {
+  padding: 12px 18px;  /* Bumped for WCAG 44px touch target */
+  background: transparent;
+  border: 1px dashed var(--line-strong);
+  border-radius: 100px;
+  font-family: 'Besley', serif;
+  font-style: italic;
+  font-size: 0.8125rem;
+  color: var(--ink-faded);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0.7;
+}
+
+.shopping-reset:hover {
+  opacity: 1;
+  border-style: solid;
+  border-color: var(--terracotta);
+  color: var(--terracotta);
+}
+
+.shopping-reset svg {
+  width: 14px;
+  height: 14px;
+}
+
+.shopping-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.shopping-cat {
+  border-top: 1px solid var(--line);
+  padding-top: 32px;
+}
+
+.shopping-cat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 20px;
+  gap: 24px;
+}
+
+.shopping-cat-title {
+  font-family: 'Besley', serif;
+  font-size: 1.75rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.shopping-cat-title .cat-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--ink-faded);
+  font-weight: 400;
+}
+
+.shopping-cat-progress {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--ink-faded);
+  padding: 6px 14px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 100px;
+  transition: all 0.3s ease;
+}
+
+.shopping-cat-progress.complete {
+  background: var(--forest);
+  color: var(--paper-2);
+  border-color: var(--forest);
+}
+
+.shopping-items {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.shop-item {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  gap: 14px;
+  padding: 14px 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+  align-items: center;
+  transition: all 0.25s ease;
+  user-select: none;
+  position: relative;
+}
+
+.shop-item:hover {
+  background: var(--paper-2);
+  border-color: var(--sage);
+  transform: translateX(2px);
+}
+
+.shop-item input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.custom-check {
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--ink-faded);
+  border-radius: 4px;
+  position: relative;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  background: var(--paper-2);
+}
+
+.custom-check::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 3px;
+  width: 5px;
+  height: 10px;
+  border: solid var(--paper-2);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.shop-item input:checked ~ .custom-check {
+  background: var(--forest);
+  border-color: var(--forest);
+  transform: scale(1.05);
+}
+
+.shop-item input:checked ~ .custom-check::after {
+  transform: rotate(45deg) scale(1);
+}
+
+.item-name {
+  font-size: 0.875rem;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  transition: all 0.25s ease;
+  font-family: 'Besley', serif;
+  font-weight: 400;
+}
+
+.item-qty {
+  font-size: 0.75rem;
+  color: var(--ink-faded);
+  font-family: 'JetBrains Mono', monospace;
+  padding: 3px 8px;
+  background: var(--cream);
+  border-radius: 100px;
+  transition: all 0.25s ease;
+}
+
+.shop-item input:checked ~ .item-name {
+  text-decoration: line-through;
+  text-decoration-color: var(--forest);
+  text-decoration-thickness: 1.5px;
+  color: var(--ink-faded);
+  opacity: 0.7;
+}
+
+.shop-item input:checked ~ .item-qty {
+  opacity: 0.4;
+}
+
+.shop-item:has(input:checked) {
+  background: rgba(212, 221, 201, 0.25);
+  border-color: rgba(167, 184, 158, 0.4);
+}
+
+/* ====================== SUBSTITUTIONS ====================== */
+.subs-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.sub-group {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 28px;
+  position: relative;
+}
+
+.sub-group-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sub-group-title {
+  font-family: 'Besley', serif;
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.sub-group-amount {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--ink-faded);
+  background: var(--stone);
+  padding: 4px 10px;
+  border-radius: 100px;
+}
+
+.sub-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.sub-item {
+  padding: 10px 14px;
+  background: var(--cream);
+  border-radius: 4px;
+  font-size: 0.8125rem;
+  transition: background 0.2s ease;
+  cursor: default;
+  border: 1px solid transparent;
+}
+
+.sub-item:hover {
+  background: var(--paper-2);
+  border-color: var(--sage);
+}
+
+.sub-equals {
+  color: var(--ink-faded);
+  font-size: 0.875rem;
+  font-family: 'Besley', serif;
+  font-style: italic;
+}
+
+
+/* Substitution amount badges colored by macronutrient */
+.sub-group:nth-child(1) .sub-group-amount {
+  background: var(--sage-pale);
+  color: var(--forest);
+}
+.sub-group:nth-child(2) .sub-group-amount {
+  background: var(--amber-pale);
+  color: var(--burgundy);
+}
+.sub-group:nth-child(3) .sub-group-amount {
+  background: var(--amber-pale);
+  color: var(--burgundy);
+}
+.sub-group:nth-child(4) .sub-group-amount {
+  background: var(--sage-pale);
+  color: var(--forest);
+  opacity: 0.8;
+}
+/* ====================== SUPPLEMENTS ====================== */
+
+
+.supp-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 20px;
+  border-radius: 4px;
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.supp-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(26, 22, 19, 0.06);
+}
+
+.supp-card.watch {
+  background: var(--paper-2);
+  border-color: var(--amber-text);
+}
+
+.supp-card.new {
+  background: var(--paper-2);
+  border: 1px dashed var(--forest);
+}
+
+.supp-status {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--forest);
+}
+
+.watch .supp-status { background: var(--amber); }
+.new .supp-status { background: var(--terracotta); }
+
+.supp-name {
+  font-family: 'Besley', serif;
+  font-size: 1.125rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  margin-bottom: 2px;
+  padding-right: 20px;
+}
+
+.supp-dose {
+  font-size: 0.75rem;
+  color: var(--ink-faded);
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 14px;
+}
+
+.supp-status-tag {
+  font-family: 'Besley', serif;
+  font-size: 0.8125rem;
+  font-style: italic;
+  color: var(--ink-faded);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.supp-status-tag::before {
+  content: '— ';
+  opacity: 0.6;
+  font-style: normal;
+  color: var(--terracotta);
+}
+
+.supp-note {
+  margin-top: 10px;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+
+
+/* ====================== SUPP HERO CARDS ====================== */
+.supp-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 16px;
+}
+
+.supp-card.hero {
+  grid-column: span 2;
+  grid-row: span 2;
+  background: linear-gradient(160deg, var(--sage-pale) 0%, var(--paper-2) 100%);
+  border: 1px solid var(--forest);
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+}
+
+.supp-card.hero .supp-name {
+  font-size: 2rem;
+  margin-bottom: 6px;
+  letter-spacing: -0.02em;
+}
+
+.supp-card.hero .supp-dose {
+  font-size: 0.875rem;
+  margin-bottom: 24px;
+}
+
+.supp-card.hero .supp-status-tag {
+  font-size: 0.75rem;
+  padding: 6px 12px;
+  background: var(--forest);
+  color: var(--paper-2);
+  border-radius: 100px;
+  align-self: flex-start;
+  margin-bottom: 20px;
+}
+
+.supp-card.hero .supp-note {
+  font-family: 'Besley', serif;
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px dashed var(--line-strong);
+}
+
+/* ====================== GOALS HERO CARDS ====================== */
+.goals-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 14px;
+}
+
+.goal-card.hero {
+  grid-column: span 3;
+  background: linear-gradient(160deg, var(--paper-2) 0%, var(--blush) 200%);
+  border: 1px solid var(--terracotta);
+  padding: 28px 32px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: center;
+}
+
+.goal-card.hero::before {
+  height: 4px;
+  background: var(--terracotta);
+}
+
+.goal-card.hero .goal-label {
+  font-family: 'Besley', serif;
+  font-style: italic;
+  font-size: 0.8125rem;
+  color: var(--ink-faded);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  margin-bottom: 14px;
+}
+
+.goal-label::before {
+  content: '— ';
+  color: var(--terracotta);
+  opacity: 0.5;
+}
+
+.goal-card.hero .goal-current {
+  font-size: 1.625rem;
+}
+
+.goal-card.hero .goal-target {
+  font-size: 4rem;
+  line-height: 0.95;
+}
+
+.goal-card.hero .goal-arrow {
+  font-size: 1.375rem;
+}
+.goal-card.hero .goal-target {
+  opacity: 0;
+  transform: scale(0.85);
+  transform-origin: left center;
+  transition: opacity 0.6s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.section.in .goal-card.hero .goal-target {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.section.in .goal-card.hero:nth-child(1) .goal-target { transition-delay: 0.25s; }
+.section.in .goal-card.hero:nth-child(2) .goal-target { transition-delay: 0.4s; }
+
+
+@media (max-width: 1100px) {
+  .supp-card.hero {
+    grid-column: span 2;
+    grid-row: span 1;
+  }
+  .supp-card.hero .supp-name { font-size: 1.625rem; }
+  
+  .goals-grid { grid-template-columns: repeat(4, 1fr); }
+  .goal-card.hero { grid-column: span 2; }
+}
+
+@media (max-width: 700px) {
+  .supp-card.hero, .goal-card.hero { 
+    grid-column: span 1; 
+    grid-template-columns: 1fr;
+  }
+  .supp-card.hero .supp-name { font-size: 1.5rem; }
+  .goal-card.hero .goal-target { font-size: 2.75rem; }
+}
+
+/* Remove supplement status dots — redundant with text tag */
+
+
+/* Shopping progress — celebratory completion state */
+.shopping-progress.complete .progress-fill {
+  background: linear-gradient(90deg, var(--forest) 0%, var(--sage) 50%, var(--forest) 100%);
+  background-size: 200% 100%;
+  animation: progressShimmer 2.5s ease-in-out infinite;
+}
+
+.shopping-progress.complete .progress-count {
+  color: var(--forest);
+  font-weight: 500;
+}
+
+.shopping-progress.complete .progress-label {
+  color: var(--forest);
+  font-weight: 500;
+}
+
+@keyframes progressShimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Subtle sparkle dot that appears when completed */
+.shopping-progress.complete::after {
+  content: '✓';
+  position: absolute;
+  top: 12px;
+  right: -4px;
+  font-size: 0.875rem;
+  color: var(--forest);
+  animation: sparkleIn 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.shopping-progress {
+  position: relative;
+}
+
+@keyframes sparkleIn {
+  from { opacity: 0; transform: scale(0) rotate(-90deg); }
+  to { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+/* Shopping category color coding — semantic food tones */
+.shopping-cat[data-cat="01"] .cat-num { color: var(--burgundy); }
+.shopping-cat[data-cat="02"] .cat-num { color: var(--amber-text); }
+.shopping-cat[data-cat="03"] .cat-num { color: var(--forest); }
+.shopping-cat[data-cat="04"] .cat-num { color: var(--terracotta); }
+.shopping-cat[data-cat="05"] .cat-num { color: var(--amber-text); }
+.shopping-cat[data-cat="06"] .cat-num { color: var(--sage); }
+.shopping-cat[data-cat="07"] .cat-num { color: var(--ink-faded); }
+
+/* Subtle colored dot before category title for scannability */
+.shopping-cat[data-cat] .shopping-cat-title::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 12px;
+  vertical-align: 0.15em;
+  opacity: 0.85;
+}
+.shopping-cat[data-cat="01"] .shopping-cat-title::before { background: var(--burgundy); }
+.shopping-cat[data-cat="02"] .shopping-cat-title::before { background: var(--amber); }
+.shopping-cat[data-cat="03"] .shopping-cat-title::before { background: var(--forest); }
+.shopping-cat[data-cat="04"] .shopping-cat-title::before { background: var(--terracotta); }
+.shopping-cat[data-cat="05"] .shopping-cat-title::before { background: var(--amber); }
+.shopping-cat[data-cat="06"] .shopping-cat-title::before { background: var(--sage); }
+.shopping-cat[data-cat="07"] .shopping-cat-title::before { background: var(--ink-faded); }
+
+
+/* ====================== RECIPES (within subs) ====================== */
+.recipes-divider {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 72px 0 40px;
+}
+
+.recipes-divider::before,
+.recipes-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.recipes-divider-label {
+  font-family: 'Besley', serif;
+  color: var(--ink-faded);
+  font-size: 0.9375rem;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  font-weight: 400;
+}
+
+.recipes-divider-label em {
+  font-style: italic;
+  color: var(--ink-soft);
+  font-feature-settings: "ss01" 1, "calt" 1;
+}
+
+.recipes-intro {
+  max-width: 62ch;
+  margin: 0 auto 48px;
+  text-align: center;
+}
+
+.recipes-intro-text {
+  font-family: 'Besley', serif;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  font-weight: 300;
+  margin: 0;
+}
+
+.recipes-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.recipe {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 28px 26px;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.recipe:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+}
+
+.recipe-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 2px;
+}
+
+.recipe-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--ink-faded);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  letter-spacing: 0.02em;
+}
+
+.recipe-tag {
+  font-family: 'Geist', -apple-system, sans-serif;
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--forest);
+  font-weight: 500;
+}
+
+.recipe-tag.terracotta { color: var(--terracotta); }
+.recipe-tag.amber { color: var(--amber-text); }
+
+.recipe-title {
+  font-family: 'Besley', serif;
+  font-size: 1.375rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+  color: var(--ink);
+  margin: 0;
+}
+
+.recipe-title em {
+  font-style: italic;
+  font-feature-settings: "ss01" 1, "calt" 1;
+}
+
+.recipe-ingredients {
+  font-family: 'Geist', -apple-system, sans-serif;
+  font-size: 0.8125rem;
+  color: var(--ink-faded);
+  line-height: 1.55;
+  margin: 0;
+  letter-spacing: -0.005em;
+}
+
+.recipe-notes {
+  font-family: 'Besley', serif;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  font-weight: 300;
+  margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .recipes-list { grid-template-columns: 1fr; }
+  .recipes-divider { margin: 56px 0 32px; gap: 16px; }
+  .recipes-intro { margin-bottom: 36px; }
+}
+
+@media (max-width: 480px) {
+  .recipe { padding: 24px 20px; gap: 12px; }
+  .recipe-title { font-size: 1.25rem; }
+  .recipes-divider-label { font-size: 0.875rem; }
+}
+
+/* ====================== HYDRATION ====================== */
+.hydration-wrap {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 48px;
+  align-items: center;
+  background: linear-gradient(135deg, #E8F0EC 0%, var(--paper-2) 100%);
+  padding: 48px;
+  border-radius: 6px;
+  border: 1px solid var(--sage);
+}
+
+.hydration-glass {
+  position: relative;
+  width: 180px;
+  height: 260px;
+  margin: 0 auto;
+}
+
+.glass-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.glass-water {
+  animation: waterRise 2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: bottom;
+}
+
+@keyframes waterRise {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+.water-wave {
+  animation: waveMove 4s ease-in-out infinite;
+}
+
+@keyframes waveMove {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-8px); }
+}
+
+.hydration-info h3 {
+  font-family: 'Besley', serif;
+  font-size: 2.5rem;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin-bottom: 14px;
+}
+
+.hydration-info h3 em {
+  color: var(--forest);
+  font-style: italic;
+}
+
+.hydration-info p {
+  font-family: 'Besley', serif;
+  font-size: 1rem;
+  font-weight: 300;
+  color: var(--ink-soft);
+  line-height: 1.6;
+  max-width: 500px;
+  margin-bottom: 24px;
+}
+
+.hydration-tips {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.hydration-tip {
+  padding: 18px 20px;
+  background: rgba(45, 74, 43, 0.06);
+  border-radius: 4px;
+  position: relative;
+}
+
+.hydration-tip::before {
+  content: counter(tip-counter);
+  counter-increment: tip-counter;
+  font-family: 'Besley', serif;
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--forest);
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  opacity: 0.5;
+}
+
+.hydration-tips {
+  counter-reset: tip-counter;
+}
+
+.hydration-tip strong {
+  font-family: 'Besley', serif;
+  font-weight: 500;
+  display: block;
+  font-size: 0.875rem;
+  margin-bottom: 4px;
+}
+
+.hydration-tip span {
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+/* ====================== MONITORING TIMELINE ====================== */
+.timeline {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 48px;
+  align-items: start;
+}
+
+.timeline-milestones {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: sticky;
+  top: 24px;
+}
+
+.milestone {
+  padding: 14px 18px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: 'Besley', serif;
+  letter-spacing: -0.01em;
+}
+
+.milestone:hover { border-color: var(--forest); }
+.milestone.active {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.milestone-tag {
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-family: 'JetBrains Mono', monospace;
+  opacity: 0.7;
+  margin-bottom: 4px;
+  display: block;
+}
+
+.milestone strong {
+  display: block;
+  font-weight: 500;
+  font-size: 0.875rem;
+}
+
+.timeline-content {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 32px;
+  min-height: 400px;
+}
+
+.timeline-panel {
+  display: none;
+  animation: panelIn 0.5s ease forwards;
+}
+
+.timeline-panel.active { display: block; }
+
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.panel-title {
+  font-family: 'Besley', serif;
+  font-size: 2rem;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+}
+
+.panel-subtitle {
+  font-size: 0.875rem;
+  color: var(--ink-faded);
+  font-family: 'Besley', serif;
+  font-style: italic;
+  margin-bottom: 28px;
+  letter-spacing: -0.01em;
+}
+
+.panel-subtitle::before {
+  content: '— ';
+  color: var(--terracotta);
+  opacity: 0.65;
+  margin-right: 4px;
+  font-style: normal;
+}
+
+.panel-items {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.panel-items li {
+  display: flex;
+  gap: 18px;
+  padding: 14px 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.panel-items li:last-child { border: none; }
+
+.panel-item-marker {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  background: var(--sage-pale);
+  color: var(--forest);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Besley', serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.panel-item-content h4 {
+  font-family: 'Besley', serif;
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin-bottom: 4px;
+}
+
+.panel-item-content p {
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+
+/* Monitoring milestone tags — colored by time cadence */
+.milestone:nth-child(1) .milestone-tag {
+  background: var(--sage-pale);
+  color: var(--forest);
+  padding: 4px 10px;
+  border-radius: 100px;
+  display: inline-block;
+  margin-bottom: 4px;
+}
+.milestone:nth-child(2) .milestone-tag {
+  background: var(--amber-pale);
+  color: var(--burgundy);
+  padding: 4px 10px;
+  border-radius: 100px;
+  display: inline-block;
+  margin-bottom: 4px;
+}
+.milestone:nth-child(3) .milestone-tag {
+  background: var(--blush);
+  color: var(--burgundy);
+  padding: 4px 10px;
+  border-radius: 100px;
+  display: inline-block;
+  margin-bottom: 4px;
+}
+.milestone:nth-child(4) .milestone-tag {
+  background: var(--stone);
+  color: var(--ink-soft);
+  padding: 4px 10px;
+  border-radius: 100px;
+  display: inline-block;
+  margin-bottom: 4px;
+}
+/* ====================== GOALS ====================== */
+
+
+.goal-card {
+  background: linear-gradient(180deg, var(--paper-2) 0%, var(--paper) 100%);
+  border: 1px solid var(--line);
+  padding: 24px 20px;
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease, border-color 0.3s ease;
+}
+
+.goal-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(26, 22, 19, 0.06);
+  border-color: var(--line-strong);
+}
+
+.goal-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--sage);
+}
+
+.goal-card.critical::before { background: var(--terracotta); }
+.goal-card.positive::before { background: var(--forest); }
+.goal-card.positive .goal-target { color: var(--forest); }
+
+
+.goal-label {
+  font-family: 'Besley', serif;
+  font-style: italic;
+  font-size: 0.8125rem;
+  color: var(--ink-faded);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  margin-bottom: 14px;
+}
+
+.goal-current {
+  font-family: 'Besley', serif;
+  font-size: 1.25rem;
+  color: var(--ink-faded);
+  text-decoration: line-through;
+  text-decoration-color: rgba(26, 22, 19, 0.3);
+  margin-bottom: 4px;
+  font-weight: 300;
+}
+
+.goal-arrow {
+  color: var(--terracotta);
+  font-size: 1.125rem;
+  font-family: 'Besley', serif;
+  font-style: italic;
+  margin: 2px 0;
+  display: block;
+}
+
+.goal-target {
+  font-family: 'Besley', serif;
+  font-size: 2.25rem;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--forest);
+  margin-bottom: 4px;
+}
+
+.goal-unit {
+  font-size: 0.75rem;
+  color: var(--ink-faded);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ====================== FOOTER ====================== */
+.footer {
+  padding: 64px 0 48px;
+  text-align: center;
+  border-top: 1px solid var(--line);
+}
+
+.footer-quote {
+  font-family: 'Besley', serif;
+  font-style: italic;
+  font-size: 2rem;
+  line-height: 1.3;
+  color: var(--ink-soft);
+  max-width: 62ch;
+  margin: 0 auto 32px;
+  font-weight: 400;
+}
+
+.footer-quote::before,
+.footer-quote::after {
+  color: var(--terracotta);
+  font-size: 3rem;
+  line-height: 0;
+  vertical-align: -0.3em;
+}
+
+.footer-meta {
+  font-family: 'Besley', serif;
+  font-style: italic;
+  font-size: 0.875rem;
+  color: var(--ink-faded);
+  letter-spacing: -0.01em;
+}
+
+/* ====================== RESPONSIVE ====================== */
+@media (max-width: 1100px) {
+  .labs-grid, .priority-grid { grid-template-columns: repeat(2, 1fr); }
+  .meals-grid { grid-template-columns: repeat(2, 1fr); }
+  .supp-grid { grid-template-columns: repeat(3, 1fr); }
+  .goals-grid { grid-template-columns: repeat(4, 1fr); }
+  .macros-layout, .hydration-wrap { grid-template-columns: 1fr; }
+  .timeline { grid-template-columns: 1fr; }
+  .timeline-milestones { flex-direction: row; overflow-x: auto; position: static; }
+  .shopping-items { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 700px) {
+  .container { padding: 0 20px; }
+  .labs-grid, .priority-grid, .subs-list { grid-template-columns: 1fr; }
+  .meals-grid { grid-template-columns: 1fr; }
+  .supp-grid { grid-template-columns: repeat(2, 1fr); }
+  .goals-grid { grid-template-columns: repeat(2, 1fr); }
+  .shopping-items { grid-template-columns: 1fr; }
+  .section { padding: 64px 0; }
+  .section-header { flex-direction: column; gap: 16px; }
+  .header-meta { display: none; }
+  .header-grid { grid-template-columns: 1fr; gap: 16px; }
+  .week-tabs { width: 100%; overflow-x: auto; }
+  .week-toggle { gap: 12px; }
+  .week-toggle-meta { width: 100%; margin-left: 0; }
+}
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 900px) {
+  .hero-title small {
+    display: block;
+    margin-left: 0;
+    margin-top: 6px;
+    margin-bottom: 14px;
+    vertical-align: baseline;
+  }
+  .hero-title br { display: none; }
+  .hero-title {
+    line-height: 1;
+  }
+}
+
+/* Section number eyebrow rotation — 3-color rhythm across sections */
+#week .section-number,
+#priority .section-number,
+#labs .section-number,
+#monitoring .section-number { color: var(--terracotta); }
+
+#mealprep .section-number,
+#shopping .section-number,
+#supplements .section-number,
+#goals .section-number { color: var(--forest); }
+
+#macros .section-number,
+#subs .section-number,
+#hydration .section-number { color: var(--amber-text); }
+
+/* ====================== ADAPTED — MOBILE + PRINT ====================== */
+
+/* Small phone breakpoint (≤480px) — iPhone SE, older Androids */
+@media (max-width: 480px) {
+  /* Tighter container */
+  .container { padding: 0 16px; }
+  
+  /* Header: tighter padding + brand scales */
+  .header { padding: 28px 0 20px; }
+  .brand { font-size: 0.9375rem; }
+  .brand-mark { width: 28px; height: 28px; font-size: 1.0625rem; }
+  
+  /* Hero: smaller display type + tighter padding */
+  .hero { padding: 32px 0 48px; }
+  .hero-title { font-size: clamp(40px, 11vw, 72px); letter-spacing: -0.03em; }
+  .hero-title small {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    margin-top: 4px;
+  }
+  .hero-label { font-size: 0.875rem; gap: 10px; }
+  .hero-label::before { width: 20px; }
+  .hero-tagline { margin-top: 32px; padding-top: 24px; gap: 20px; }
+  .hero-description { font-size: 1rem; }
+  .hero-metrics-strip { gap: 14px; font-size: 0.75rem; }
+  
+  /* Section spacing tighter */
+  .section { padding: 56px 0; }
+  .section-title { font-size: clamp(28px, 7vw, 44px); }
+  .section-description {
+  max-width: 55ch; font-size: 0.9375rem; }
+  
+  /* Goals grid: 1 column at very small */
+  .goals-grid { grid-template-columns: 1fr; }
+  
+  /* Supplement grid stays 2 cols but tighter */
+  .supp-grid { gap: 12px; }
+  .supp-card { padding: 16px 14px; }
+  .supp-name { font-size: 1.125rem; }
+  
+  /* Meal cards: reduce inner padding */
+  .meal-card { padding: 20px 18px; }
+  .meal-title { font-size: 1.25rem; }
+  
+  /* Shopping items: tighter */
+  .shop-item { padding: 12px 14px; }
+  .shopping-cat-title { font-size: 1.375rem; }
+  .shopping-cat { padding-top: 24px; }
+  .shopping-categories { gap: 28px; }
+  
+  /* Labs: hero card single column inner */
+  .lab-card { padding: 18px 16px; }
+  .lab-card.hero .lab-value { font-size: 4rem; }
+  
+  /* Priority foods: tighter */
+  .priority-col { padding: 20px 16px; }
+  .priority-num { font-size: 2.25rem; }
+  
+  /* Today card: tighter + allow wrapping */
+  .today-card { 
+    padding: 12px 16px; 
+    gap: 10px;
+    border-radius: 20px;
+  }
+  .today-day { font-size: 1rem; }
+  .today-cycle { font-size: 0.75rem; }
+  
+  /* Donut: smaller */
+  .donut-calories { font-size: 2.75rem; }
+  
+  /* Monitoring panels */
+  .panel { padding: 24px 18px; }
+  
+  /* Footer */
+  .footer { padding: 48px 0 32px; }
+  .footer-quote { font-size: 0.9375rem; }
+}
+
+/* Week tabs — smooth horizontal scroll on mobile with snap */
+@media (max-width: 900px) {
+  .week-tabs {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .week-tabs::-webkit-scrollbar { display: none; }
+  .week-tab {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+    min-width: 100px;
+  }
+  
+  /* Monitoring milestones — same scroll behavior */
+  .timeline-milestones {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+  }
+  .timeline-milestones::-webkit-scrollbar { display: none; }
+  .milestone {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+  }
+}
+
+/* Landscape mobile — tighter hero so menu above fold */
+@media (max-height: 500px) and (orientation: landscape) {
+  .hero { padding: 24px 0 40px; }
+  .hero-title { font-size: clamp(40px, 6vw, 72px); }
+  .hero-tagline { margin-top: 20px; padding-top: 16px; }
+}
+
+/* Today card wrapping — ensure graceful stacking at narrow widths */
+@media (max-width: 560px) {
+  .today-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .today-cycle::before { content: ''; margin: 0; }
+}
+
+/* ====================== PRINT STYLES ====================== */
+@media print {
+  /* Hide decorative + interactive elements */
+  .hero, .section-number, .panel-subtitle,
+  .today-card, .shopping-cat-progress, .shopping-reset,
+  .progress-bar, .progress-header, .shopping-progress,
+  .week-toggle, .donut-section, .macros-layout,
+  .hydration-section, .reveal-animation, .footer-meta,
+  .header-meta, .brand-mark, .shopping-progress::after,
+  .milestone-tag, .milestones-tabs, .timeline-milestones {
+    display: none !important;
+  }
+  
+  /* Reset body */
+  
+
+/* ====================== OVERDRIVE — @property animations ====================== */
+@property --bg-shift-y {
+  syntax: "<percentage>";
+  initial-value: 0%;
+  inherits: true;
+}
+
+@property --bg-shift-x {
+  syntax: "<percentage>";
+  initial-value: 0%;
+  inherits: true;
+}
+
+@property --reveal-x {
+  syntax: "<length>";
+  initial-value: 0px;
+  inherits: false;
+}
+
+/* Mobile touch refinement */
+* { -webkit-tap-highlight-color: transparent; }
+button, .week-tab, .milestone, .shop-item, .shopping-reset, .week-toggle-btn, .prep-step, .prep-reset {
+  -webkit-tap-highlight-color: rgba(180, 83, 46, 0.1);
+}
+
+body {
+    background: white !important;
+    color: black !important;
+    font-size: 11pt;
+    line-height: 1.4;
+  }
+  
+  /* No animations, no reveals */
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    content-visibility: visible !important;
+  }
+  
+  /* Page breaks at section boundaries */
+  .section {
+    page-break-inside: avoid;
+    padding: 24px 0 !important;
+    content-visibility: visible !important;
+    border-bottom: 1px solid #ccc !important;
+  }
+  
+  #macros, #labs { page-break-before: always; }
+  
+  /* Typography: black text, serif for readability */
+  h1, h2, h3, h4 { color: black !important; }
+  .section-title {
+    font-size: 20pt !important;
+    margin-bottom: 12pt;
+  }
+  .section-description {
+  max-width: 55ch; font-size: 10pt !important; }
+  
+  /* Container: full width, no max */
+  .container {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+  
+  /* Meals grid: 2 cols print */
+  .meals-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 10pt !important; }
+  .meal-card {
+    border: 1px solid #ccc !important;
+    background: white !important;
+    box-shadow: none !important;
+    padding: 10pt !important;
+    page-break-inside: avoid;
+  }
+  
+  /* Shopping: single column for pen marking */
+  .shopping-items { grid-template-columns: 1fr !important; gap: 4pt !important; }
+  .shop-item {
+    border: none !important;
+    padding: 4pt 0 !important;
+    background: transparent !important;
+  }
+  .custom-check {
+    border: 1.5pt solid black !important;
+    width: 14pt !important;
+    height: 14pt !important;
+    background: white !important;
+  }
+  .custom-check::after { display: none !important; }
+  .item-qty {
+    background: transparent !important;
+    border: 1pt solid #999 !important;
+    color: black !important;
+  }
+  
+  /* Lab cards */
+  .labs-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 8pt !important; }
+  .lab-card {
+    border: 1px solid #ccc !important;
+    background: white !important;
+    padding: 8pt !important;
+    page-break-inside: avoid;
+  }
+  .lab-bar-zones > div { filter: grayscale(1); }
+  
+  /* Goals */
+  .goals-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 8pt !important; }
+  .goal-card {
+    border: 1px solid #999 !important;
+    background: white !important;
+    padding: 8pt !important;
+  }
+  
+  /* Supplements */
+  .supp-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 8pt !important; }
+  .supp-card {
+    border: 1px solid #ccc !important;
+    background: white !important;
+    padding: 8pt !important;
+    page-break-inside: avoid;
+  }
+  
+  /* Add print title */
+  .header::before {
+    content: "Plan Nutricional · Alejo · Abril 2026";
+    display: block;
+    font-family: 'Besley', serif;
+    font-size: 14pt;
+    font-weight: 500;
+    margin-bottom: 12pt;
+    padding-bottom: 8pt;
+    border-bottom: 2px solid black;
+  }
+  
+  /* URLs: show inline after links */
+  a[href]::after { content: " (" attr(href) ")"; font-size: 9pt; color: #666; }
+  
+  /* Ensure page has proper margins */
+  @page {
+    margin: 1.5cm 1.2cm;
+    size: A4;
+  }
+}
+
+
+/* ====================== OVERDRIVE — Scroll-driven animations ====================== */
+@supports (animation-timeline: scroll()) {
+
+  /* Body background atmosphere — gradients drift as page scrolls */
+  body {
+    animation: atmosphereDrift linear;
+    animation-timeline: scroll(root);
+  }
+  
+  @keyframes atmosphereDrift {
+    0% {
+      background-position: 20% 10%, 80% 60%;
+    }
+    100% {
+      background-position: 5% 95%, 95% 5%;
+    }
+  }
+  
+  /* Section eyebrows — slide in from left as they enter viewport */
+  .section-number {
+    animation: eyebrowSlide linear;
+    animation-timeline: view();
+    animation-range: entry 0% entry 40%;
+  }
+  
+  @keyframes eyebrowSlide {
+    from {
+      transform: translateX(-40px);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+  
+  /* Section titles — subtle rise with slight fade */
+  .section-title {
+    animation: titleRise linear;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+  
+  @keyframes titleRise {
+    from {
+      transform: translateY(32px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+  
+  /* Hero title parallax — softly rises as hero leaves viewport */
+  .hero-line {
+    animation: heroLineParallax linear both;
+    animation-timeline: view();
+    animation-range: exit -30% exit 100%;
+  }
+  
+  .hero-line:nth-child(1) {
+    animation-range: exit -10% exit 100%;
+  }
+  .hero-line:nth-child(2) {
+    animation-range: exit -20% exit 100%;
+  }
+  .hero-line:nth-child(3) {
+    animation-range: exit -30% exit 100%;
+  }
+  
+  @keyframes heroLineParallax {
+    from {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    to {
+      transform: translateY(-80px);
+      opacity: 0.2;
+    }
+  }
+  
+  /* Lab markers — scale-in on viewport entry via scroll-tied timeline */
+  .lab-bar-marker {
+    animation: markerSettle linear both;
+    animation-timeline: view();
+    animation-range: entry 10% entry 70%;
+  }
+  
+  @keyframes markerSettle {
+    from {
+      transform: scale(0.3);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+  
+  /* Donut segments — draw progressively as macros section enters view */
+  .donut-seg {
+    animation: donutDraw linear forwards;
+    animation-timeline: view();
+    animation-range: entry 20% entry 90%;
+  }
+  
+  @keyframes donutDraw {
+    from {
+      stroke-dashoffset: 691;  /* circumference */
+    }
+  }
+  
+  /* Scroll progress indicator — thin line at top of viewport */
+  .scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--terracotta) 0%, var(--forest) 100%);
+    transform-origin: left center;
+    animation: scrollProgress linear;
+    animation-timeline: scroll(root);
+    z-index: 100;
+    width: 100%;
+    opacity: 0;
+    animation-fill-mode: both;
+  }
+  
+  @keyframes scrollProgress {
+    0% { transform: scaleX(0); opacity: 0; }
+    5% { opacity: 1; }
+    100% { transform: scaleX(1); opacity: 1; }
+  }
+}
+
+/* Fallback for browsers without scroll-driven animations */
+@supports not (animation-timeline: scroll()) {
+  .scroll-progress { display: none; }
+}
+
+/* ====================== OVERDRIVE — View Transitions ====================== */
+
+/* Named transitions for meal cards (matched by slot index) */
+.meal-card[data-slot="0"] { view-transition-name: meal-slot-1; }
+.meal-card[data-slot="1"] { view-transition-name: meal-slot-2; }
+.meal-card[data-slot="2"] { view-transition-name: meal-slot-3; }
+.meal-card[data-slot="3"] { view-transition-name: meal-slot-4; }
+
+/* Named transitions for week toggle active state */
+.week-toggle-btn.active { view-transition-name: cycle-active; }
+
+/* Named transitions for meal grid container */
+#mealsGrid { view-transition-name: meals-grid; }
+
+/* Customize default transition timing */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 400ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Meal card transitions — smooth crossfade with slight scale */
+::view-transition-old(meal-slot-1),
+::view-transition-old(meal-slot-2),
+::view-transition-old(meal-slot-3),
+::view-transition-old(meal-slot-4) {
+  animation: mealSlotOut 350ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+::view-transition-new(meal-slot-1),
+::view-transition-new(meal-slot-2),
+::view-transition-new(meal-slot-3),
+::view-transition-new(meal-slot-4) {
+  animation: mealSlotIn 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes mealSlotOut {
+  to {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+}
+
+@keyframes mealSlotIn {
+  from {
+    opacity: 0;
+    transform: scale(1.04) translateY(-6px);
+  }
+}
+
+/* Cycle active — smooth slide between toggle positions */
+::view-transition-old(cycle-active),
+::view-transition-new(cycle-active) {
+  animation-duration: 500ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Respect reduced-motion — disable scroll-tied + view-transition animations */
+@media (prefers-reduced-motion: reduce) {
+  @supports (animation-timeline: scroll()) {
+    body, .section-number, .section-title, .hero-line,
+    .lab-bar-marker, .donut-seg, .scroll-progress {
+      animation-timeline: initial !important;
+      animation: none !important;
+    }
+  }
+  
+  .meal-card, .week-toggle-btn.active, #mealsGrid {
+    view-transition-name: none !important;
+  }
+  
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+</style>
+</head>
+<body>
+<div class="scroll-progress" aria-hidden="true"></div>
+<a href="#main-content" class="skip-link">Saltar al contenido</a>
+
+<header class="header">
+  <div class="container">
+    <div class="header-grid">
+      <div class="brand">
+        <div class="brand-mark">a</div>
+        <span>Alejo · Plan Nutricional</span>
+      </div>
+      <div></div>
+      <div class="header-meta">
+        <div><strong>30 años</strong> · 175 cm · 101 kg</div>
+        <div>Plan · <strong>Abril 2026</strong></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main-content">
+
+<!-- ========== HERO ========== -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-label">Plan 90 días · Abril–Julio 2026</div>
+    <h1 class="hero-title">
+      <span class="hero-line">Bajar <em>colesterol.</em> <small>139 → &lt;115 mg/dL</small></span>
+      <span class="hero-line">Construir <em>músculo.</em> <small>180g proteína/día</small></span>
+      <span class="hero-line">Reducir <em>grasa.</em> <small>37.5% → 33%</small></span>
+    </h1>
+    <div class="hero-tagline">
+      <p class="hero-description">
+        Un plan construido alrededor de tus labs, tu entrenamiento y los alimentos que ya compras. Simple, repetible, sostenible.
+      </p>
+      <div class="hero-metrics-strip" aria-label="Métricas diarias del plan">
+        <span><strong>2,250</strong>kcal/día</span>
+        <span><strong>−450</strong>déficit</span>
+        <span><strong>0.7–1</strong>lb/semana</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== WEEK MENU ========== -->
+<section class="section reveal" id="week">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-number">§01 — MENÚ SEMANAL</span>
+      <h2 class="section-title">Dos semanas, <em>intercambiables.</em></h2>
+      <p class="section-description">Rotación quincenal: semanas 1 y 3 del mes un menú, semanas 2 y 4 el otro. Todos los días, antes de entrenar: ½ banana + 1 cdita de mantequilla de maní.</p>
+    </div>
+
+    <div class="today-card" id="todayCard" aria-live="polite">
+      <span class="today-eye" id="todayGreeting">Hoy</span>
+      <span class="today-day" id="todayDay">—</span>
+      <span class="today-badge" id="todayBadge" hidden></span>
+      <span class="today-cycle" id="todayCycle">—</span>
+    </div>
+
+    <div class="week-toggle">
+      <div class="week-toggle-label">Ciclo quincenal</div>
+      <div class="week-toggle-buttons" id="weekToggle" role="tablist" aria-label="Ciclo quincenal del menú">
+        <button class="week-toggle-btn active" data-week="A" role="tab" aria-selected="true">Semanas 1 · 3</button>
+        <button class="week-toggle-btn" data-week="B" role="tab" aria-selected="false">Semanas 2 · 4</button>
+      </div>
+      <div class="week-toggle-meta" id="weekMeta">Ciclo A · rotación principal</div>
+    </div>
+
+    <div class="week-tabs" id="weekTabs" role="tablist" aria-label="Día de la semana">
+      <button class="week-tab active" data-day="mon" role="tab" aria-selected="true"><span class="day-num">01</span>Lunes</button>
+      <button class="week-tab" data-day="tue" role="tab" aria-selected="false"><span class="day-num">02</span>Martes</button>
+      <button class="week-tab" data-day="wed" role="tab" aria-selected="false"><span class="day-num">03</span>Miércoles</button>
+      <button class="week-tab" data-day="thu" role="tab" aria-selected="false"><span class="day-num">04</span>Jueves</button>
+      <button class="week-tab" data-day="fri" role="tab" aria-selected="false"><span class="day-num">05</span>Viernes</button>
+      <button class="week-tab" data-day="sat" role="tab" aria-selected="false"><span class="day-num">06</span>Sábado</button>
+      <button class="week-tab" data-day="sun" role="tab" aria-selected="false"><span class="day-num">07</span>Domingo</button>
+    </div>
+
+    <div class="meals-grid" id="mealsGrid">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+</section>
+
+
+<!-- ========== MEAL PREP ========== -->
+<section class="section reveal" id="mealprep">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-number">§02 — MEAL PREP</span>
+      <h2 class="section-title">Cada <em>domingo.</em></h2>
+      <p class="section-description">Orden de preparación bi-semanal para Alejo + Eduardo. Proteína igual para ambos; Eduardo ⅓ en carbs, vegetales y grasas.</p>
+    </div>
+
+    <div class="prep-cycle-toggle">
+      <div class="prep-cycle-label">Ciclo quincenal</div>
+      <div class="prep-cycle-buttons">
+        <button class="prep-cycle-btn active" data-prep="A">Semanas 1 · 3</button>
+        <button class="prep-cycle-btn" data-prep="B">Semanas 2 · 4</button>
+      </div>
+      <div class="prep-cycle-meta" id="prepMeta">Ciclo A · arroz + pollo + alitas + auyama</div>
+    </div>
+
+    <!-- CICLO A -->
+    <div class="prep-panel active" id="prepA">
+      <div class="prep-intro">
+        Base de la semana: <strong>arroz integral, pollo a la plancha, alitas al horno, crema de auyama y res molida.</strong> El salmón del viernes siempre fresco — no preparar hoy. Tiempo estimado de prep: <strong>1h 45 min – 2h</strong> (trabajo activo ~60 min; horno y arroz corren solos).
+      </div>
+      <div class="prep-header-row">
+        <div class="prep-progress" id="prepProgressA" style="flex:1">
+          <div class="prep-progress-bar-outer">
+            <div class="prep-progress-bar-fill" id="prepFillA"></div>
+          </div>
+          <div class="prep-progress-row">
+            <span class="prep-progress-count"><strong id="prepCheckedA">0</strong> / 9 pasos</span>
+            <span class="prep-progress-label" id="prepLabelA">Iniciar prep</span>
+          </div>
+        </div>
+        <button class="prep-reset" id="prepResetA" aria-label="Resetear checklist ciclo A">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8a6 6 0 1 1 2 4.5M2 8v3M2 8h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Resetear
+        </button>
+      </div>
+      <div class="prep-steps-label">Orden de ejecución</div>
+      <div class="prep-steps" id="prepStepsA">
+        <label class="prep-step" for="prep_a_01">
+          <input type="checkbox" id="prep_a_01" data-prep-id="prep_a_01">
+          <div class="prep-step-num">01</div>
+          <div class="prep-step-body">
+            <div class="prep-step-action">Encender horno 200 °C. Cortar batata en mitades y meter al horno.</div>
+            <div class="prep-step-detail">870 g batata total — Alejo 650 g (Lun+Mar+Dom+Vie) · Eduardo 220 g (⅓ por servicio)</div>
+            <div class="prep-step-time">⏱ 40 min sin atención · punto de partida, corre en paralelo con todo lo demás</div>
+          </div>
+        </label>
+        <label class="prep-step" for="prep_a_02">
+          <input type="checkbox" id="prep_a_02" data-prep-id="prep_a_02">
+          <div class="prep-step-num">02</div>
+          <div class="prep-step-body">
+            <div class="prep-step-action">Poner arroz integral a hervir.</div>
+            <div class="prep-step-detail">360 g seco total — Alejo 270 g (3 servicios × 90 g) · Eduardo 90 g (3 servicios × 30 g) → rinde ≈800 g cocido</div>
+            <div class="prep-step-time">⏱ 40 min sin atención · arrancar inmediatamente después del horno</div>
+          </div>
+        </label>
+        <label class="prep-step" for="prep_a_03">
+          <input type="checkbox" id="prep_a_03" data-prep-id="prep_a_03">
+          <div class="prep-step-num">03</div>
+          <div class="prep-step-body">
+            <div class="prep-step-action">Cocinar crema de auyama: hervir con cebolla, ajo y cilantro, licuar, guardar en tupper grande.</div>
+            <div class="prep-step-detail">1,300 g auyama cruda total — Alejo 1,000 g (2 servicios × 2 tazas) · Eduardo 300 g (⅓) → rinde ≈2.5 L crema</div>
+            <div class="prep-step-time">⏱ 30 min · nevera 4–5 días</div>
+          </div>
+        </label>
+        <label class="prep-step" for="prep_a_04">
+          <input type="checkbox" id="prep_a_04" data-prep-id="prep_a_04">
+          <div class="prep-step-num">04</div>
+          <div class="prep-step-body">
+            <div class="prep-step-action">Sazonar alitas y meter al horno junto a la batata.</div>
+            <div class="prep-step-detail">800 g alitas total — 400 g Alejo · 400 g Eduardo (almuerzo Martes y Domingo)</div>
+            <div class="prep-step-time">⏱ 35 min a 200 °C · nevera 3–4 días</div>
+          </div>
+        </label>
+        <label class="prep-step" for="prep_a_05">
+          <input type="checkbox" id="prep_a_05" data-prep-id="prep_a_05">
+          <div class="prep-step-num">05</div>
+          <div class="prep-step-body">
+            <div class="prep-step-action">Planchar pollo en 2 sartenes en paralelo con naturísimo y ajo.</div>
+            <div class="prep-step-detail">1,080 g total — 540 g Alejo (almuerzo Lun · Jue pasta · Sáb crema) · 540 g Eduardo (igual)</div>
+            <div class="prep-step-time">⏱ 25 min · nevera 4–5 días</div>
+          </div>
+        </label>
+        <label class="prep-step" for="prep_a_06">
+          <input type="checkbox" id="prep_a_06" data-prep-id="prep_a_06">
+          <div class="prep-step-num">06</div>
+          <div class="prep-step-body">
+            <div class="prep-step-action">Saltear res molida 93%+ con sofrito base (ají cubanela, cebolla, ajo). Guardar sin tortillas.</div>
+            <div class="prep-step-detail">600 g total — 300 g Alejo · 300 g Eduardo (cena Lunes y Viernes)</div>
+            <div class="prep-step-time">⏱ 15 min · nevera 3 días</div>
+          </div>
+        </label>
+        <label class="prep-step" for="prep_a_07">
+          <input type="checkbox" id="prep_a_07" data-prep-id="prep_a_07">
+          <div class="prep-step-num">07</div>
+          <div class="prep-step-body">
+            <div class="prep-step-action">Rallar repollo y zanahoria para coleslaw. Guardar seco en bolsa zip, sin aderezo.</div>
+            <div class="prep-step-detail">½ cabeza repollo ≈400 g + 2 zanahorias ≈200 g (almuerzo Miércoles y Domingo)</div>
+            <div class="prep-step-time">⏱ 10 min · agregar limón + aceite al servir</div>
+          </div>
+        </label>
+        <label class="prep-step" for="prep_a_08">
+          <input type="checkbox" id="prep_a_08" data-prep-id="prep_a_08">
+          <div class="prep-step-num">08</div>
+          <div class="prep-step-body">
+            <div class="prep-step-action">Porcionar avena seca en 3 bolsas para la semana.</div>
+            <div class="prep-step-detail">Cada bolsa: 60 g Alejo + 20 g Eduardo = 80 g por bolsa (Lunes · Jueves · Domingo con whey)</div>
+            <div class="prep-step-time">⏱ 5 min · cocinar fresco cada mañana</div>
+          </div>
+        </label>
+        <label class="prep-step" for="prep_a_09">
+          <input type="checkbox" id="prep_a_09" data-prep-id="prep_a_09">
+          <div class="prep-step-num">09</div>
+          <div class="prep-step-body">
+            <div class="prep-step-action">Enfriar todo, etiquetar tuppers con día de uso, organizar nevera separando porciones de Eduardo.</div>
+            <div class="prep-step-detail">Salmón del viernes: comprar fresco ese día, no preparar hoy (180 g Alejo + 180 g Eduardo)</div>
+            <div class="prep-step-time">⏱ 10 min</div>
+          </div>
+        </label>
+      </div>
+      <div class="prep-footer">
+        <strong>Tiempo total estimado: 1h 45 min – 2h.</strong> El horno y el arroz arrancan primero y corren solos durante todo el prep. Trabajo activo real: ~60 min.
+      </div>
+    </div>
+
+    <!-- CICLO B -->
+    <div class="prep-panel" id="prepB">
+      <div class="prep-intro">
+        Base de la semana: <strong>lentejas, pasta integral (porcionar, no precocer), más pollo, alitas, res molida y crema de auyama.</strong> El salmón del viernes siempre fresco. Este ciclo tiene más pollo que el A. Tiempo estimado: <strong>2h – 2h 15 min</strong> (trabajo activo ~70 min).
+      </div>
+      <div class="prep-header-row">
+        <div class="prep-progress" id="prepProgressB" style="flex:1">
+          <div class="prep-progress-bar-outer">
+            <div class="prep-progress-bar-fill" id="prepFillB"></div>
+          </div>
+          <div class="prep-progress-row">
+            <span class="prep-progress-count"><strong id="prepCheckedB">0</strong> / 11 pasos</span>
+            <span class="prep-progress-label" id="prepLabelB">Iniciar prep</span>
+          </div>
+        </div>
+        <button class="prep-reset" id="prepResetB" aria-label="Resetear checklist ciclo B">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8a6 6 0 1 1 2 4.5M2 8v3M2 8h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Resetear
+        </button>
+      </div>
+      <div class="prep-steps-label">Orden de ejecución</div>
+      <div class="prep-steps" id="prepStepsB">
+        <label class="prep-step" for="prep_b_01">
+          <input type="checkbox" id="prep_b_01" data-prep-id="prep_b_01">
+          <div class="prep-step-num">01</div>
+          <div class="prep-step-body">
+            <div class="prep-step-action">Encender horno 200 °C. Cortar batata en mitades y meter al horno.</div>
+            <div class="prep-step-detail">1,133 g batata total — Alejo 850 g (Lun+Mié+Sáb 200g × 3 + Vie 250g) · Eduardo 283 g (⅓ × 4 servicios)</div>
+            <div class="prep-step-time">⏱ 40 min sin atención · punto de partida</div>
+          </div>
+        </label>
+        <label class="prep-step" for="prep_b_02">
+          <input type="checkbox" id="prep_b_02" data-prep-id="prep_b_02">
+          <div class="prep-step-num">02</div>
+          <div class="prep-step-body">
+            <div class="prep-step-action">Poner lentejas a hervir con sofrito base (ají cubanela, cebolla, ajo, cilantro). Sin embutidos.</div>
+            <div class="prep-step-detail">270 g secas total — 200 g Alejo · 70 g Eduardo (cena Lunes con pollo · cena Jueves con res) → rinde ≈1.2 L cocidas</div>
+            <div class="prep-step-time">⏱ 30–35 min · nevera 5 días</div>
+          </div>
+        </label>
+        <label class="prep-step" for="prep_b_03">
+          <input type="checkbox" id="prep_b_03" data-prep-id="prep_b_03">
+          <div class="prep-step-num">03</div>
+          <div class="prep-step-body">
+            <div class="prep-step-action">Poner arroz integral a hervir (en paralelo a las lentejas).</div>
+            <div class="prep-step-detail">240 g seco total — 180 g Alejo (2 servicios × 90g) · 60 g Eduardo (2 servicios × 30g) → almuerzo Jueves y Domingo</div>
+            <div class="prep-step-time">⏱ 40 min sin atención</div>
+          </div>
+        </label>
+        <label class="prep-step" for="prep_b_04">
+          <input type="checkbox" id="prep_b_04" data-prep-id="prep_b_04">
+          <div class="prep-step-num">04</div>
+          <div class="prep-step-body">
+            <div class="prep-step-action">Cocinar crema de auyama: hervir con cebolla, ajo y cilantro, licuar, guardar.</div>
+            <div class="prep-step-detail">670 g auyama cruda total — 500 g Alejo · 170 g Eduardo (cena Martes con queso de hoja)</div>
+            <div class="prep-step-time">⏱ 25 min · nevera 4–5 días</div>
+          </div>
+        </label>
+        <label class="prep-step" for="prep_b_05">
+          <input type="checkbox" id="prep_b_05" data-prep-id="prep_b_05">
+          <div class="prep-step-num">05</div>
+          <div class="prep-step-body">
+            <div class="prep-step-action">Sazonar alitas y meter al horno junto a la batata.</div>
+            <div class="prep-step-detail">800 g alitas total — 400 g Alejo · 400 g Eduardo (almuerzo Miércoles y Sábado)</div>
+            <div class="prep-step-time">⏱ 35 min a 200 °C · nevera 3–4 días</div>
+          </div>
+        </label>
+        <label class="prep-step" for="prep_b_06">
+          <input type="checkbox" id="prep_b_06" data-prep-id="prep_b_06">
+          <div class="prep-step-num">06</div>
+          <div class="prep-step-body">
+            <div class="prep-step-action">Planchar pollo en 2 sartenes en paralelo. Es el paso más voluminoso de ambos ciclos.</div>
+            <div class="prep-step-detail">1,480 g total — 740 g Alejo (pasta Lun+Vie 170g · crema Mar 100g · lentejas Lun+Jue 150g) · 740 g Eduardo (igual)</div>
+            <div class="prep-step-time">⏱ 35 min · nevera 4–5 días</div>
+          </div>
+        </label>
+        <label class="prep-step" for="prep_b_07">
+          <input type="checkbox" id="prep_b_07" data-prep-id="prep_b_07">
+          <div class="prep-step-num">07</div>
+          <div class="prep-step-body">
+            <div class="prep-step-action">Saltear res molida 93%+ con sofrito base. Guardar sin tortillas.</div>
+            <div class="prep-step-detail">660 g total — 330 g Alejo · 330 g Eduardo (almuerzo Martes 180g · cena Sábado 150g)</div>
+            <div class="prep-step-time">⏱ 15 min · nevera 3 días</div>
+          </div>
+        </label>
+        <label class="prep-step" for="prep_b_08">
+          <input type="checkbox" id="prep_b_08" data-prep-id="prep_b_08">
+          <div class="prep-step-num">08</div>
+          <div class="prep-step-body">
+            <div class="prep-step-action">Porcionar pasta integral en 2 bolsas (Lunes y Viernes). No precocer.</div>
+            <div class="prep-step-detail">Bolsa Lun: 85 g Alejo + 28 g Eduardo · Bolsa Vie: 85 g Alejo + 28 g Eduardo · cocer al momento (10 min)</div>
+            <div class="prep-step-time">⏱ 5 min</div>
+          </div>
+        </label>
+        <label class="prep-step" for="prep_b_09">
+          <input type="checkbox" id="prep_b_09" data-prep-id="prep_b_09">
+          <div class="prep-step-num">09</div>
+          <div class="prep-step-body">
+            <div class="prep-step-action">Rallar repollo y zanahoria para coleslaw. Guardar seco en bolsa zip, sin aderezo.</div>
+            <div class="prep-step-detail">½ cabeza repollo ≈400 g + 2 zanahorias ≈200 g (almuerzo Miércoles bistec · Sábado taquitos)</div>
+            <div class="prep-step-time">⏱ 10 min · agregar limón + aceite al servir</div>
+          </div>
+        </label>
+        <label class="prep-step" for="prep_b_10">
+          <input type="checkbox" id="prep_b_10" data-prep-id="prep_b_10">
+          <div class="prep-step-num">10</div>
+          <div class="prep-step-body">
+            <div class="prep-step-action">Enfriar todo, etiquetar tuppers con día de uso, organizar nevera separando porciones de Eduardo.</div>
+            <div class="prep-step-detail">Salmón del viernes: comprar fresco ese día (180 g Alejo + 180 g Eduardo) · Bistec Domingo: comprar o cocinar al momento</div>
+            <div class="prep-step-time">⏱ 10 min</div>
+          </div>
+        </label>
+        <label class="prep-step" for="prep_b_star">
+          <input type="checkbox" id="prep_b_star" data-prep-id="prep_b_star">
+          <div class="prep-step-num star-step">★</div>
+          <div class="prep-step-body">
+            <div class="prep-step-action">Noche del domingo — overnight oats para el martes.</div>
+            <div class="prep-step-detail">Alejo: avena 60 g + 200 ml leche proteína + chía 1 cda + canela · Eduardo: avena 20 g + 70 ml leche proteína + chía ⅓ cda · Meter a nevera. Agregar ½ manzana picada en la mañana.</div>
+            <div class="prep-step-time">⏱ 5 min</div>
+          </div>
+        </label>
+      </div>
+      <div class="prep-footer">
+        <strong>Tiempo total estimado: 2h – 2h 15 min.</strong> Horno, arroz y lentejas arrancan en paralelo. El pollo es el paso más largo — usar 2 sartenes simultáneas. Trabajo activo real: ~70 min.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ========== MACROS ========== -->
+<section class="section reveal" id="macros">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-number">§03 — MACROS</span>
+      <h2 class="section-title">Tu <em>fórmula</em> diaria.</h2>
+      <p class="section-description">Déficit de 450 kcal. Proteína calibrada para proteger músculo sin sobrecargar riñones.</p>
+    </div>
+
+    <div class="macros-layout">
+      <div class="macros-visual">
+        <div class="donut-wrap">
+          <svg class="donut-svg" viewBox="0 0 280 280" role="img" aria-label="Distribución de macros diarios: 32% proteína (720 kcal), 43% carbohidratos (960 kcal), 28% grasa (630 kcal)">
+            <!-- Background ring -->
+            <circle cx="140" cy="140" r="110" fill="none" stroke="var(--stone)" stroke-width="24"/>
+            <!-- Segments with strokeDasharray trick. Circumference = 2*pi*110 ≈ 691 -->
+            <!-- Protein 32% = 221, Carbs 43% = 297, Fat 28% = 193 (slight normalize) -->
+            <circle class="donut-seg" cx="140" cy="140" r="110" fill="none" stroke="var(--forest)" 
+              stroke-width="24" stroke-dasharray="0 691" stroke-linecap="butt"
+              transform="rotate(-90 140 140)" data-offset="0" data-length="221"/>
+            <circle class="donut-seg" cx="140" cy="140" r="110" fill="none" stroke="var(--terracotta)" 
+              stroke-width="24" stroke-dasharray="0 691" stroke-linecap="butt"
+              transform="rotate(-90 140 140)" data-offset="221" data-length="297"/>
+            <circle class="donut-seg" cx="140" cy="140" r="110" fill="none" stroke="var(--amber)" 
+              stroke-width="24" stroke-dasharray="0 691" stroke-linecap="butt"
+              transform="rotate(-90 140 140)" data-offset="518" data-length="173"/>
+          </svg>
+          <div class="donut-center">
+            <div class="donut-calories" id="calCount">2,250</div>
+            <div class="donut-label">Kcal · diarias</div>
+            <div class="donut-deficit">−450 kcal vs mantenimiento</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="macros-breakdown">
+        <div class="macro-row">
+          <div class="macro-header">
+            <div class="macro-name">Proteína<span class="g">180 g</span></div>
+            <div class="macro-percent">32% · 720 kcal</div>
+          </div>
+          <div class="macro-bar-wrap">
+            <div class="macro-bar-fill" data-width="80" style="background:var(--forest);"></div>
+          </div>
+          <div class="macro-note">1.8 g por kg de peso. Prioridad máxima para preservar músculo durante el déficit. Calibrado para no sobrecargar riñones.</div>
+        </div>
+
+        <div class="macro-row">
+          <div class="macro-header">
+            <div class="macro-name">Carbohidratos<span class="g">240 g</span></div>
+            <div class="macro-percent">43% · 960 kcal</div>
+          </div>
+          <div class="macro-bar-wrap">
+            <div class="macro-bar-fill" data-width="95" style="background:var(--terracotta);"></div>
+          </div>
+          <div class="macro-note">Con 35–40 g de fibra total. Al menos 8–10 g deben ser fibra soluble — es la palanca directa para bajar LDL.</div>
+        </div>
+
+        <div class="macro-row">
+          <div class="macro-header">
+            <div class="macro-name">Grasa<span class="g">70 g</span></div>
+            <div class="macro-percent">28% · 630 kcal</div>
+          </div>
+          <div class="macro-bar-wrap">
+            <div class="macro-bar-fill" data-width="65" style="background:var(--amber);"></div>
+          </div>
+          <div class="macro-note">Priorizando mono/poliinsaturadas. Grasas saturadas máximo 15–18 g/día — punto crítico para LDL.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ========== PRIORITY FOODS ========== -->
+<section class="section reveal" id="priority">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-number">§05 — ALIMENTOS</span>
+      <h2 class="section-title">Verde, <em>ámbar,</em> rojo.</h2>
+      <p class="section-description">Estos son alimentos, no comidas. Prioriza los verdes (ayudan a bajar LDL), modera los ámbar, elimina los rojos.</p>
+    </div>
+
+    <div class="priority-grid">
+      <div class="priority-col go">
+        <div class="priority-head">
+          <div>
+            <div class="priority-label">Prioriza</div>
+            <div class="priority-tagline">Tus aliados directos contra LDL</div>
+          </div>
+          <div class="priority-num">01</div>
+        </div>
+        <div class="food-tags">
+          <span class="food-tag">Avena</span>
+          <span class="food-tag">Chía</span>
+          <span class="food-tag">Lentejas</span>
+          <span class="food-tag">Habichuelas</span>
+          <span class="food-tag">Guandules</span>
+          <span class="food-tag">Berenjena</span>
+          <span class="food-tag">Manzana</span>
+          <span class="food-tag">Auyama</span>
+          <span class="food-tag">Batata</span>
+          <span class="food-tag">Cepa de apio</span>
+          <span class="food-tag">Pollo</span>
+          <span class="food-tag">Alitas de pollo</span>
+          <span class="food-tag">Claras</span>
+          <span class="food-tag">Yogur griego</span>
+          <span class="food-tag">Atún en agua</span>
+          <span class="food-tag">Salmón</span>
+          <span class="food-tag">Aceite de oliva</span>
+          <span class="food-tag">Aguacate</span>
+          <span class="food-tag">Almendras</span>
+          <span class="food-tag">Pistachos</span>
+          <span class="food-tag">Avellanas</span>
+          <span class="food-tag">Pecans</span>
+          <span class="food-tag">Brócoli</span>
+          <span class="food-tag">Coliflor</span>
+          <span class="food-tag">Tomate</span>
+          <span class="food-tag">Pimientos</span>
+          <span class="food-tag">Zanahoria</span>
+        </div>
+      </div>
+
+      <div class="priority-col slow">
+        <div class="priority-head">
+          <div>
+            <div class="priority-label">Modera</div>
+            <div class="priority-tagline">2–3 veces por semana, cortes magros</div>
+          </div>
+          <div class="priority-num">02</div>
+        </div>
+        <div class="food-tags">
+          <span class="food-tag">Bistec de res</span>
+          <span class="food-tag">Carne molida 93%+</span>
+          <span class="food-tag">Chuleta de cerdo</span>
+          <span class="food-tag">Queso de hoja · 25g</span>
+          <span class="food-tag">Mozzarella · 25g</span>
+          <span class="food-tag">Huevos enteros · 2/día</span>
+          <span class="food-tag">Mantequilla</span>
+          <span class="food-tag">Plátano maduro</span>
+          <span class="food-tag">Yuca</span>
+          <span class="food-tag">Arepas</span>
+          <span class="food-tag">Pan integral</span>
+          <span class="food-tag">Pasta integral</span>
+          <span class="food-tag">Chocolate 70%</span>
+        </div>
+      </div>
+
+      <div class="priority-col stop">
+        <div class="priority-head">
+          <div>
+            <div class="priority-label">Elimina</div>
+            <div class="priority-tagline">Enemigos directos del LDL</div>
+          </div>
+          <div class="priority-num">03</div>
+        </div>
+        <div class="food-tags">
+          <span class="food-tag">Salami</span>
+          <span class="food-tag">Salchicha</span>
+          <span class="food-tag">Salted caramel syrup</span>
+          <span class="food-tag">Carne hamburguesa procesada</span>
+          <span class="food-tag">Carne molida 80/20</span>
+          <span class="food-tag">Queso en exceso</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ========== SHOPPING LIST ========== -->
+<section class="section reveal" id="shopping">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-number">§06 — LISTA DEL SÚPER</span>
+      <h2 class="section-title">Compra <em>mensual.</em></h2>
+      <p class="section-description">Cantidades calibradas para un mes alternando ambos menús. Marca lo que ya tienes en casa. Tu progreso se guarda automáticamente.</p>
+    </div>
+
+    <div class="shopping-header">
+      <div class="shopping-progress">
+        <div class="progress-bar-outer">
+          <div class="progress-bar-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-text-row">
+          <span class="progress-count"><strong id="progressChecked">0</strong> <span style="color:var(--ink-faded);font-weight:300;">/</span> <span id="progressTotal">0</span> items</span>
+          <span class="progress-label" id="progressLabel">Iniciar lista</span>
+        </div>
+      </div>
+      <button class="shopping-reset" id="shoppingReset" aria-label="Resetear toda la lista del súper">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8a6 6 0 1 1 2 4.5M2 8v3M2 8h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Resetear lista
+      </button>
+    </div>
+
+    <div class="shopping-categories" id="shoppingCategories">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+</section>
+
+
+<!-- ========== SUBSTITUTIONS ========== -->
+<section class="section reveal" id="subs">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-number">§07 — SUSTITUCIONES</span>
+      <h2 class="section-title">Cambia <em>sin pensar.</em></h2>
+      <p class="section-description">Dentro de cada grupo, los items son intercambiables nutricionalmente. Rota según qué tengas en casa o se te antoje.</p>
+    </div>
+
+    <div class="subs-list">
+      <div class="sub-group">
+        <div class="sub-group-head">
+          <div class="sub-group-title">Proteínas</div>
+          <div class="sub-group-amount">rinde 25–30g de proteína</div>
+        </div>
+        <div class="sub-items">
+          <span class="sub-item">Pollo 150g</span>
+          <span class="sub-equals">=</span>
+          <span class="sub-item">Alitas 200g</span>
+          <span class="sub-equals">=</span>
+          <span class="sub-item">Res magra 150g</span>
+          <span class="sub-equals">=</span>
+          <span class="sub-item">Salmón 150g</span>
+          <span class="sub-equals">=</span>
+          <span class="sub-item">2 latas atún</span>
+          <span class="sub-equals">=</span>
+          <span class="sub-item">Yogur griego 200g + whey</span>
+          <span class="sub-equals">=</span>
+          <span class="sub-item">1 barrita de proteína</span>
+        </div>
+      </div>
+
+      <div class="sub-group">
+        <div class="sub-group-head">
+          <div class="sub-group-title">Carbohidratos</div>
+          <div class="sub-group-amount">rinde 30g de carbos</div>
+        </div>
+        <div class="sub-items">
+          <span class="sub-item">Arroz integral 1 taza</span>
+          <span class="sub-equals">=</span>
+          <span class="sub-item">Batata 200g</span>
+          <span class="sub-equals">=</span>
+          <span class="sub-item">Guineíto verde 200g</span>
+          <span class="sub-equals">=</span>
+          <span class="sub-item">Plátano maduro 200g</span>
+          <span class="sub-equals">=</span>
+          <span class="sub-item">Pasta 85g seco</span>
+          <span class="sub-equals">=</span>
+          <span class="sub-item">Avena 60g</span>
+          <span class="sub-equals">=</span>
+          <span class="sub-item">2 tortillas maíz</span>
+          <span class="sub-equals">=</span>
+          <span class="sub-item">1 wrap integral</span>
+        </div>
+      </div>
+
+      <div class="sub-group">
+        <div class="sub-group-head">
+          <div class="sub-group-title">Grasas saludables</div>
+          <div class="sub-group-amount">rinde 10g de grasa</div>
+        </div>
+        <div class="sub-items">
+          <span class="sub-item">1 cda aceite oliva</span>
+          <span class="sub-equals">=</span>
+          <span class="sub-item">¼ aguacate</span>
+          <span class="sub-equals">=</span>
+          <span class="sub-item">20g almendras</span>
+          <span class="sub-equals">=</span>
+          <span class="sub-item">20g pistachos</span>
+          <span class="sub-equals">=</span>
+          <span class="sub-item">20g avellanas</span>
+          <span class="sub-equals">=</span>
+          <span class="sub-item">1 cda mantequilla maní</span>
+          <span class="sub-equals">=</span>
+          <span class="sub-item">1 cda pesto</span>
+        </div>
+      </div>
+
+      <div class="sub-group">
+        <div class="sub-group-head">
+          <div class="sub-group-title">Vegetales libres</div>
+          <div class="sub-group-amount">come a voluntad</div>
+        </div>
+        <div class="sub-items">
+          <span class="sub-item">Brócoli</span>
+          <span class="sub-item">Coliflor</span>
+          <span class="sub-item">Lechuga</span>
+          <span class="sub-item">Tomate</span>
+          <span class="sub-item">Pimientos</span>
+          <span class="sub-item">Zucchini</span>
+          <span class="sub-item">Zanahoria</span>
+          <span class="sub-item">Repollo</span>
+          <span class="sub-item">Espárragos</span>
+          <span class="sub-item">Berenjena</span>
+          <span class="sub-item">Cebolla</span>
+          <span class="sub-item">Ajo</span>
+          <span class="sub-item">Cilantro</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recipes zone — suggestions for variety & cravings -->
+    <div class="recipes-divider">
+      <span class="recipes-divider-label">o si buscas <em>algo distinto</em></span>
+    </div>
+
+    <div class="recipes-intro">
+      <p class="recipes-intro-text">Alternativas para antojos, cenas especiales, o días en que querés romper la rutina del calendario. Todas usan ingredientes de tu lista de compra y están alineadas con tus objetivos.</p>
+    </div>
+
+    <div class="recipes-list">
+
+      <article class="recipe">
+        <div class="recipe-meta">
+          <span class="recipe-num">§01</span>
+          <span class="recipe-tag">Desayuno · DR · Alta proteína</span>
+        </div>
+        <h3 class="recipe-title">Mangú light con <em>huevos y queso de hoja</em></h3>
+        <p class="recipe-ingredients">Plátano verde · huevos · claras · queso de hoja · cilantro · aceite de oliva</p>
+        <p class="recipe-notes">El clásico dominicano con menos aceite. Hierve los plátanos, pisa sin mantequilla, añade 1 cdita de oliva. Huevos + claras revueltos aparte, queso derretido encima.</p>
+      </article>
+
+      <article class="recipe">
+        <div class="recipe-meta">
+          <span class="recipe-num">§02</span>
+          <span class="recipe-tag">Almuerzo · Alta proteína</span>
+        </div>
+        <h3 class="recipe-title">Wrap de <em>pavo</em>, aguacate y mostaza Dijon</h3>
+        <p class="recipe-ingredients">Tortilla wrap integral · pechuga de pavo · aguacate · lechuga · tomate · mostaza Dijon</p>
+        <p class="recipe-notes">Alternativa rápida al wrap de atún. Rinde ~40g de proteína, alta saciedad, listo en 5 minutos. Perfecto para días ocupados o lunch al trabajo.</p>
+      </article>
+
+      <article class="recipe">
+        <div class="recipe-meta">
+          <span class="recipe-num">§03</span>
+          <span class="recipe-tag">Cena · Omega-3 · LDL+</span>
+        </div>
+        <h3 class="recipe-title">Bowl de <em>quinoa</em>, salmón y broccoli al limón</h3>
+        <p class="recipe-ingredients">Quinoa · salmón · broccoli · limón · aceite de oliva · aguacate · pimentón</p>
+        <p class="recipe-notes">Combina omega-3 con quinoa (proteína completa). Salmón al horno 12 min a 180°C con limón y oliva. Broccoli al vapor, quinoa de base, aguacate en cubos encima.</p>
+      </article>
+
+      <article class="recipe">
+        <div class="recipe-meta">
+          <span class="recipe-num">§04</span>
+          <span class="recipe-tag amber">Cena · Bajo carbs · Día distinto</span>
+        </div>
+        <h3 class="recipe-title">Lasaña de <em>berenjena</em> con molida y mozarella</h3>
+        <p class="recipe-ingredients">Berenjena · carne molida 93% · queso mozarella · tomate · ají cubanela · cebolla · ajo</p>
+        <p class="recipe-notes">Sin pasta, sin harina. Rodajas de berenjena asadas como "pasta", capas con molida sofrita en ají cubanela y tomate. Mozarella encima, horno 20 min a 190°C.</p>
+      </article>
+
+      <article class="recipe">
+        <div class="recipe-meta">
+          <span class="recipe-num">§05</span>
+          <span class="recipe-tag">Cena liviana · Antiinflamatorio</span>
+        </div>
+        <h3 class="recipe-title">Sopa de <em>auyama</em>, jengibre y pollo</h3>
+        <p class="recipe-ingredients">Auyama · pechuga de pollo · jengibre · cebolla · ajo · cilantro · aceite de oliva</p>
+        <p class="recipe-notes">Hierve auyama con cebolla y ajo hasta que esté blanda. Licúa. Añade jengibre rallado y pollo desmechado al final. Comfort food saludable para noches con poca hambre.</p>
+      </article>
+
+      <article class="recipe">
+        <div class="recipe-meta">
+          <span class="recipe-num">§06</span>
+          <span class="recipe-tag">Cena · LDL+ · Fibra alta</span>
+        </div>
+        <h3 class="recipe-title">Arroz con <em>habichuelas rojas</em> y ensalada tibia</h3>
+        <p class="recipe-ingredients">Arroz integral · habichuelas rojas · ají cubanela · cebolla · cilantro · aguacate · lechuga · tomate</p>
+        <p class="recipe-notes">DR clásico en versión plan. Sofrito con ají cubanela, cebolla y ajo. Habichuelas guisadas sin chorizo. Ensalada tibia de lechuga + tomate + aguacate con limón y oliva.</p>
+      </article>
+
+      <article class="recipe">
+        <div class="recipe-meta">
+          <span class="recipe-num">§07</span>
+          <span class="recipe-tag terracotta">Antojo dulce · Post-entreno</span>
+        </div>
+        <h3 class="recipe-title">Yogur griego con <em>chocolate 70%</em>, banana y canela</h3>
+        <p class="recipe-ingredients">Yogur griego · chocolate 70% · banana · canela · maní natural (opcional)</p>
+        <p class="recipe-notes">Postre controlado que da ~20g proteína. Ralla el chocolate encima del yogur, banana en rodajas, canela en polvo. Perfecto después de entrenar si te pica lo dulce.</p>
+      </article>
+
+      <article class="recipe">
+        <div class="recipe-meta">
+          <span class="recipe-num">§08</span>
+          <span class="recipe-tag terracotta">Merienda · Antojo · Fibra+</span>
+        </div>
+        <h3 class="recipe-title">Chía pudding con <em>frutos del bosque</em> y PB</h3>
+        <p class="recipe-ingredients">Semillas de chía · leche deslactosada · frutos del bosque · mantequilla de maní · canela</p>
+        <p class="recipe-notes">3 cdas de chía + 200ml de leche, mezclar bien, dejar en nevera 4h o toda la noche. Frutos del bosque + 1 cdita de PB encima al servir. Dessert + breakfast híbrido.</p>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ========== LABS ========== -->
+<section class="section reveal" id="labs">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-number">§07 — LABORATORIOS</span>
+      <h2 class="section-title">El punto de <em>partida</em> sobre el que construimos.</h2>
+      <p class="section-description">Panel de sangre del 14 febrero 2026. Las barras muestran tu posición en rangos saludable / vigilar / alerta. Foco principal: bajar LDL y proteger función renal.</p>
+    </div>
+
+    <div class="labs-grid">
+      <!-- LDL · Hero -->
+      <div class="lab-card priority hero">
+        <div class="lab-content-left">
+          <div class="lab-name">Colesterol LDL</div>
+          <div class="lab-desc">El "malo" · tu métrica #1 en este plan</div>
+          <span class="lab-status status-high">Alto · reducir a &lt;115</span>
+        </div>
+        <div class="lab-content-right">
+          <div class="lab-value-row">
+            <span class="lab-value">139</span>
+            <span class="lab-unit">mg/dL</span>
+          </div>
+          <div class="lab-target">Actual · Meta <strong>&lt; 115</strong> a 90 días</div>
+          <div class="lab-bar">
+            <div class="lab-bar-zones">
+              <div style="width:50%;background:var(--sage-pale);"></div>
+              <div style="width:25%;background:var(--amber-pale);"></div>
+              <div style="width:25%;background:var(--blush);"></div>
+            </div>
+            <div class="lab-bar-marker" style="left:75%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Colesterol Total -->
+      <div class="lab-card">
+        <div class="lab-name">Colesterol Total</div>
+        <div class="lab-desc">Suma global de lípidos</div>
+        <div class="lab-value-row">
+          <span class="lab-value">204</span>
+          <span class="lab-unit">mg/dL</span>
+        </div>
+        <div class="lab-target">Meta · <strong>&lt; 200</strong></div>
+        <div class="lab-bar">
+          <div class="lab-bar-zones">
+            <div style="width:70%;background:var(--sage-pale);"></div>
+            <div style="width:20%;background:var(--amber-pale);"></div>
+            <div style="width:10%;background:var(--blush);"></div>
+          </div>
+          <div class="lab-bar-marker" style="left:72%;"></div>
+        </div>
+        <span class="lab-status status-watch">Levemente alto</span>
+      </div>
+
+      <!-- HDL -->
+      <div class="lab-card">
+        <div class="lab-name">Colesterol HDL</div>
+        <div class="lab-desc">El "bueno" · protector</div>
+        <div class="lab-value-row">
+          <span class="lab-value">47</span>
+          <span class="lab-unit">mg/dL</span>
+        </div>
+        <div class="lab-target">Meta · <strong>&gt; 50</strong> (ideal &gt;60)</div>
+        <div class="lab-bar">
+          <div class="lab-bar-zones">
+            <div style="width:30%;background:var(--blush);"></div>
+            <div style="width:30%;background:var(--amber-pale);"></div>
+            <div style="width:40%;background:var(--sage-pale);"></div>
+          </div>
+          <div class="lab-bar-marker" style="left:42%;"></div>
+        </div>
+        <span class="lab-status status-watch">Normal bajo</span>
+      </div>
+
+      <!-- Triglicéridos -->
+      <div class="lab-card">
+        <div class="lab-name">Triglicéridos</div>
+        <div class="lab-desc">Grasa circulante</div>
+        <div class="lab-value-row">
+          <span class="lab-value">88</span>
+          <span class="lab-unit">mg/dL</span>
+        </div>
+        <div class="lab-target">Meta · <strong>&lt; 150</strong></div>
+        <div class="lab-bar">
+          <div class="lab-bar-zones">
+            <div style="width:75%;background:var(--sage-pale);"></div>
+            <div style="width:15%;background:var(--amber-pale);"></div>
+            <div style="width:10%;background:var(--blush);"></div>
+          </div>
+          <div class="lab-bar-marker" style="left:44%;"></div>
+        </div>
+        <span class="lab-status status-excellent">Excelente</span>
+      </div>
+
+      <!-- eTFG -->
+      <div class="lab-card">
+        <div class="lab-name">Función Renal · eTFG</div>
+        <div class="lab-desc">Tasa de filtración</div>
+        <div class="lab-value-row">
+          <span class="lab-value">71</span>
+          <span class="lab-unit">mL/min</span>
+        </div>
+        <div class="lab-target">Meta · <strong>&gt; 90</strong></div>
+        <div class="lab-bar">
+          <div class="lab-bar-zones">
+            <div style="width:20%;background:var(--blush);"></div>
+            <div style="width:30%;background:var(--amber-pale);"></div>
+            <div style="width:50%;background:var(--sage-pale);"></div>
+          </div>
+          <div class="lab-bar-marker" style="left:40%;"></div>
+        </div>
+        <span class="lab-status status-watch">Vigilar · hidratar</span>
+      </div>
+
+      <!-- Vitamina D -->
+      <div class="lab-card">
+        <div class="lab-name">Vitamina D</div>
+        <div class="lab-desc">Inmunidad y huesos</div>
+        <div class="lab-value-row">
+          <span class="lab-value">27</span>
+          <span class="lab-unit">ng/mL</span>
+        </div>
+        <div class="lab-target">Meta · <strong>&gt; 40</strong></div>
+        <div class="lab-bar">
+          <div class="lab-bar-zones">
+            <div style="width:30%;background:var(--blush);"></div>
+            <div style="width:10%;background:var(--amber-pale);"></div>
+            <div style="width:60%;background:var(--sage-pale);"></div>
+          </div>
+          <div class="lab-bar-marker" style="left:27%;"></div>
+        </div>
+        <span class="lab-status status-high">Baja · suplementar diario</span>
+      </div>
+
+      <!-- Glucosa -->
+      <div class="lab-card">
+        <div class="lab-name">Glucosa en Ayunas</div>
+        <div class="lab-desc">Control metabólico</div>
+        <div class="lab-value-row">
+          <span class="lab-value">92</span>
+          <span class="lab-unit">mg/dL</span>
+        </div>
+        <div class="lab-target">Meta · <strong>&lt; 90</strong></div>
+        <div class="lab-bar">
+          <div class="lab-bar-zones">
+            <div style="width:80%;background:var(--sage-pale);"></div>
+            <div style="width:10%;background:var(--amber-pale);"></div>
+            <div style="width:10%;background:var(--blush);"></div>
+          </div>
+          <div class="lab-bar-marker" style="left:77%;"></div>
+        </div>
+        <span class="lab-status status-ok">Normal</span>
+      </div>
+
+      <!-- HbA1c -->
+      <div class="lab-card">
+        <div class="lab-name">HbA1c</div>
+        <div class="lab-desc">Azúcar promedio 3 meses</div>
+        <div class="lab-value-row">
+          <span class="lab-value">5.5</span>
+          <span class="lab-unit">%</span>
+        </div>
+        <div class="lab-target">Meta · <strong>&lt; 5.4%</strong></div>
+        <div class="lab-bar">
+          <div class="lab-bar-zones">
+            <div style="width:85%;background:var(--sage-pale);"></div>
+            <div style="width:10%;background:var(--amber-pale);"></div>
+            <div style="width:5%;background:var(--blush);"></div>
+          </div>
+          <div class="lab-bar-marker" style="left:75%;"></div>
+        </div>
+        <span class="lab-status status-ok">Normal</span>
+      </div>
+
+      <!-- Hemoglobina -->
+      <div class="lab-card">
+        <div class="lab-name">Hemoglobina</div>
+        <div class="lab-desc">Anemia ferropénica cíclica · hierro por receta</div>
+        <div class="lab-value-row">
+          <span class="lab-value">12.7</span>
+          <span class="lab-unit">g/dL</span>
+        </div>
+        <div class="lab-target">Meta · <strong>&gt; 13.5</strong> con ciclo</div>
+        <div class="lab-bar">
+          <div class="lab-bar-zones">
+            <div style="width:30%;background:var(--blush);"></div>
+            <div style="width:20%;background:var(--amber-pale);"></div>
+            <div style="width:50%;background:var(--sage-pale);"></div>
+          </div>
+          <div class="lab-bar-marker" style="left:42%;"></div>
+        </div>
+        <span class="lab-status status-watch">Cíclica · controlada</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ========== SUPPLEMENTS ========== -->
+<section class="section reveal" id="supplements">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-number">§08 — SUPLEMENTOS</span>
+      <h2 class="section-title">Tu <em>stack</em> validado.</h2>
+      <p class="section-description">Con Omega-3 y fibra soluble (psyllium) como palancas principales contra LDL. Cada card trae su acción específica — mantener, ajustar o incorporar.</p>
+    </div>
+
+    <div class="supp-grid">
+      <div class="supp-card">
+        <div class="supp-name">Creatina</div>
+        <div class="supp-dose">5 g · diaria</div>
+        <div class="supp-status-tag">Mantener</div>
+        <div class="supp-note">Óptima para tu programa de pesas.</div>
+      </div>
+
+      <div class="supp-card hero">
+        <div class="supp-name">Omega-3</div>
+        <div class="supp-dose">2,290 mg · Fish oil · diario</div>
+        <div class="supp-status-tag">★ Palanca principal contra LDL</div>
+        <div class="supp-note">Junto con fibra soluble (avena, chía, lentejas), es la intervención nutricional con más evidencia para mover LDL en 8–12 semanas. Mantener consistencia &gt; dosis alta intermitente.</div>
+      </div>
+
+      <div class="supp-card">
+        <div class="supp-name">Magnesio</div>
+        <div class="supp-dose">350 mg · diaria</div>
+        <div class="supp-status-tag">Mantener</div>
+        <div class="supp-note">Sueño y recuperación.</div>
+      </div>
+
+      <div class="supp-card">
+        <div class="supp-name">Zinc</div>
+        <div class="supp-dose">25 mg · diaria</div>
+        <div class="supp-status-tag">Mantener</div>
+        <div class="supp-note">Inmunidad y hormonas.</div>
+      </div>
+
+      <div class="supp-card">
+        <div class="supp-name">Vitamina C</div>
+        <div class="supp-dose">1000 mg · ciclada</div>
+        <div class="supp-status-tag">Mantener</div>
+        <div class="supp-note">Mejora absorción de hierro.</div>
+      </div>
+
+      <div class="supp-card">
+        <div class="supp-name">Hierro</div>
+        <div class="supp-dose">18 mg · ciclado</div>
+        <div class="supp-status-tag">Mantener · por receta de tu doctora</div>
+        <div class="supp-note">Anemia ferropénica confirmada, protocolo cíclico validado por tu doctora.</div>
+      </div>
+
+      <div class="supp-card watch">
+        <div class="supp-name">D3 + K2</div>
+        <div class="supp-dose">225 mcg · c/2 días</div>
+        <div class="supp-status-tag">Ajustar · ahora toca diario</div>
+        <div class="supp-note">Vit D en 27. Subir a diario 8 sem + 15 min sol 3x/sem. Retestar.</div>
+      </div>
+
+      <div class="supp-card">
+        <div class="supp-name">Ashwagandha</div>
+        <div class="supp-dose">400 mg · diaria</div>
+        <div class="supp-status-tag">Opcional</div>
+        <div class="supp-note">Si ayuda con estrés, mantener.</div>
+      </div>
+
+      <div class="supp-card new">
+        <div class="supp-name">Psyllium Husk</div>
+        <div class="supp-dose">5–10 g · diaria</div>
+        <div class="supp-status-tag">Nuevo · empezar a partir de semana 4</div>
+        <div class="supp-note">Fibra soluble. Baja LDL 10–15 mg/dL en 8–12 semanas.</div>
+      </div>
+
+      <div class="supp-card new">
+        <div class="supp-name">Esteroles vegetales</div>
+        <div class="supp-dose">2 g · diaria</div>
+        <div class="supp-status-tag">Nuevo · opcional, complementa al psyllium</div>
+        <div class="supp-note">Complementa al psyllium. Evidencia sólida.</div>
+      </div>
+
+      <div class="supp-card">
+        <div class="supp-name">ACV</div>
+        <div class="supp-dose">líquido · diaria</div>
+        <div class="supp-status-tag">Neutro</div>
+        <div class="supp-note">No mueve aguja en colesterol, no molesta.</div>
+      </div>
+
+      <div class="supp-card">
+        <div class="supp-name">Whey Protein</div>
+        <div class="supp-dose">25–30 g · según día</div>
+        <div class="supp-status-tag">Mantener</div>
+        <div class="supp-note">Útil post-entreno o en meriendas.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ========== HYDRATION ========== -->
+<section class="section reveal" id="hydration">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-number">§09 — HIDRATACIÓN</span>
+      <h2 class="section-title">No <em>negociable.</em></h2>
+      <p class="section-description">Con eTFG en 71, el agua es tratamiento. Alcohol y jugos no cuentan.</p>
+    </div>
+
+    <div class="hydration-wrap">
+      <div class="hydration-glass">
+        <svg class="glass-svg" viewBox="0 0 180 260" role="img" aria-label="Ilustración de vaso con agua indicando meta de 3 litros diarios">
+          <!-- Glass outline -->
+          <path d="M 30 20 L 40 240 Q 42 250 52 250 L 128 250 Q 138 250 140 240 L 150 20 Z" 
+                fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>
+          <!-- Water clip mask -->
+          <defs>
+            <clipPath id="glassClip">
+              <path d="M 32 22 L 42 238 Q 43 248 52 248 L 128 248 Q 137 248 138 238 L 148 22 Z"/>
+            </clipPath>
+          </defs>
+          <!-- Water fill -->
+          <g clip-path="url(#glassClip)" class="glass-water">
+            <rect x="0" y="60" width="180" height="200" fill="var(--sage)" opacity="0.7"/>
+            <rect x="0" y="60" width="180" height="200" fill="url(#waterGrad)"/>
+            <defs>
+              <linearGradient id="waterGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="var(--forest-light)" stop-opacity="0.3"/>
+                <stop offset="100%" stop-color="var(--forest)" stop-opacity="0.6"/>
+              </linearGradient>
+            </defs>
+            <!-- Wave on top -->
+            <path class="water-wave" d="M -10 60 Q 20 50 50 60 T 110 60 T 170 60 T 210 60 L 210 200 L -10 200 Z" 
+                  fill="var(--sage)" opacity="0.4"/>
+          </g>
+          <!-- Markings -->
+          <g stroke="var(--ink)" stroke-width="0.8" opacity="0.3">
+            <line x1="40" y1="80" x2="55" y2="80"/>
+            <line x1="40" y1="130" x2="55" y2="130"/>
+            <line x1="40" y1="180" x2="55" y2="180"/>
+          </g>
+          <text x="60" y="85" font-family="JetBrains Mono" font-size="8" fill="var(--ink-faded)">3L</text>
+          <text x="60" y="135" font-family="JetBrains Mono" font-size="8" fill="var(--ink-faded)">2L</text>
+          <text x="60" y="185" font-family="JetBrains Mono" font-size="8" fill="var(--ink-faded)">1L</text>
+        </svg>
+      </div>
+
+      <div class="hydration-info">
+        <h3>3–3.5 <em>litros</em> diarios.</h3>
+        <p>
+          Base mínima. Días de entrenamiento suma 500 ml extra. Monitorea el color de tu orina: amarillo muy claro indica buena hidratación, amarillo oscuro es señal de alarma.
+        </p>
+        <div class="hydration-tips">
+          <div class="hydration-tip">
+            <strong>Días de pesas</strong>
+            <span>+500 ml extras al total</span>
+          </div>
+          <div class="hydration-tip">
+            <strong>Al despertar</strong>
+            <span>500 ml antes del primer café</span>
+          </div>
+          <div class="hydration-tip">
+            <strong>Café y té</strong>
+            <span>Cuentan parcial · no reemplazan el agua</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ========== MONITORING ========== -->
+<section class="section reveal" id="monitoring">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-number">§10 — SEGUIMIENTO</span>
+      <h2 class="section-title">Qué medir, <em>cuándo.</em></h2>
+      <p class="section-description">Datos sobre sensaciones. La báscula miente un día, la tendencia no.</p>
+    </div>
+
+    <div class="timeline">
+      <div class="timeline-milestones" id="milestones">
+        <button class="milestone active" data-panel="weekly" role="tab" aria-selected="true" aria-controls="panel-weekly">
+          <span class="milestone-tag">CADA SEMANA</span>
+          <strong>Lunes AM</strong>
+        </button>
+        <button class="milestone" data-panel="monthly" role="tab" aria-selected="false" aria-controls="panel-monthly">
+          <span class="milestone-tag">CADA MES</span>
+          <strong>Medidas</strong>
+        </button>
+        <button class="milestone" data-panel="day90" role="tab" aria-selected="false" aria-controls="panel-day90">
+          <span class="milestone-tag">90 DÍAS</span>
+          <strong>Labs completos</strong>
+        </button>
+        <button class="milestone" data-panel="adjust" role="tab" aria-selected="false" aria-controls="panel-adjust">
+          <span class="milestone-tag">SEGÚN APLIQUE</span>
+          <strong>Ajustes</strong>
+        </button>
+      </div>
+
+      <div class="timeline-content" id="timelineContent">
+        <div class="timeline-panel active" id="panel-weekly" data-panel="weekly" role="tabpanel">
+          <h3 class="panel-title">Ritual de lunes AM</h3>
+          <div class="panel-subtitle">5 minutos · mismo día, misma hora</div>
+          <ul class="panel-items">
+            <li>
+              <div class="panel-item-marker">1</div>
+              <div class="panel-item-content">
+                <h4>Peso en ayunas</h4>
+                <p>Después del baño, sin ropa. Apunta el valor aunque suba — importa la tendencia.</p>
+              </div>
+            </li>
+            <li>
+              <div class="panel-item-marker">2</div>
+              <div class="panel-item-content">
+                <h4>Fotos de progreso</h4>
+                <p>Frente, perfil, espalda. Misma luz, misma ropa. Tu cámara ve cambios que la báscula no.</p>
+              </div>
+            </li>
+            <li>
+              <div class="panel-item-marker">3</div>
+              <div class="panel-item-content">
+                <h4>Nota rápida</h4>
+                <p>Energía, sueño, hambre, entrenamiento. Una frase. Útil para detectar patrones.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="timeline-panel" id="panel-monthly" data-panel="monthly" role="tabpanel">
+          <h3 class="panel-title">Revisión mensual</h3>
+          <div class="panel-subtitle">Cada 4 semanas · domingo</div>
+          <ul class="panel-items">
+            <li>
+              <div class="panel-item-marker">01</div>
+              <div class="panel-item-content">
+                <h4>Cintura al ombligo</h4>
+                <p>Meta: de 112 cm a menos de 100 cm en 6 meses. Marcador clave de grasa visceral.</p>
+              </div>
+            </li>
+            <li>
+              <div class="panel-item-marker">02</div>
+              <div class="panel-item-content">
+                <h4>Adherencia honesta</h4>
+                <p>¿Comiste 80%+ de los días según plan? 80% es el objetivo, no 100%.</p>
+              </div>
+            </li>
+            <li>
+              <div class="panel-item-marker">03</div>
+              <div class="panel-item-content">
+                <h4>PRs de entrenamiento</h4>
+                <p>Si los pesos suben en déficit, estás protegiendo músculo bien.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="timeline-panel" id="panel-day90" data-panel="day90" role="tabpanel">
+          <h3 class="panel-title">Labs completos · Julio 2026</h3>
+          <div class="panel-subtitle">Evaluación crítica a los 90 días</div>
+          <ul class="panel-items">
+            <li>
+              <div class="panel-item-marker">A</div>
+              <div class="panel-item-content">
+                <h4>Perfil lipídico completo</h4>
+                <p>Colesterol total, LDL, HDL, triglicéridos. El examen clave — aquí se mide el éxito.</p>
+              </div>
+            </li>
+            <li>
+              <div class="panel-item-marker">B</div>
+              <div class="panel-item-content">
+                <h4>Glucosa + HbA1c</h4>
+                <p>Ambas deben bajar con el peso.</p>
+              </div>
+            </li>
+            <li>
+              <div class="panel-item-marker">C</div>
+              <div class="panel-item-content">
+                <h4>Creatinina + cistatina C</h4>
+                <p>Pedir cistatina C nuevo — confirma si eTFG bajo es función real o masa muscular.</p>
+              </div>
+            </li>
+            <li>
+              <div class="panel-item-marker">D</div>
+              <div class="panel-item-content">
+                <h4>Vitamina D</h4>
+                <p>Verificar que el ajuste de dosis funcionó.</p>
+              </div>
+            </li>
+            <li>
+              <div class="panel-item-marker">E</div>
+              <div class="panel-item-content">
+                <h4>InBody de seguimiento</h4>
+                <p>Confirma que bajaste grasa, no músculo.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="timeline-panel" id="panel-adjust" data-panel="adjust" role="tabpanel">
+          <h3 class="panel-title">Cuándo ajustar</h3>
+          <div class="panel-subtitle">Reglas de decisión</div>
+          <ul class="panel-items">
+            <li>
+              <div class="panel-item-marker">−</div>
+              <div class="panel-item-content">
+                <h4>Si no bajas en 3 semanas seguidas</h4>
+                <p>Reducir 150 kcal. Nuevo objetivo: 2,100 kcal/día.</p>
+              </div>
+            </li>
+            <li>
+              <div class="panel-item-marker">+</div>
+              <div class="panel-item-content">
+                <h4>Si bajas más de 2 lb/semana sostenido</h4>
+                <p>Subir 150 kcal. Perder así de rápido es músculo, no grasa.</p>
+              </div>
+            </li>
+            <li>
+              <div class="panel-item-marker">⤴</div>
+              <div class="panel-item-content">
+                <h4>Si te estancas a 6–8 semanas</h4>
+                <p>Diet break de 1 semana en mantenimiento (2,700 kcal), luego vuelves al déficit.</p>
+              </div>
+            </li>
+            <li>
+              <div class="panel-item-marker">!</div>
+              <div class="panel-item-content">
+                <h4>Si el LDL no baja a 90 días con buena adherencia</h4>
+                <p>Hablar con tu doctora sobre predisposición genética y posible medicación.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ========== GOALS ========== -->
+<section class="section reveal" id="goals">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-number">§11 — METAS 90 DÍAS</span>
+      <h2 class="section-title">Adónde <em>vamos.</em></h2>
+      <p class="section-description">Objetivos realistas, sostenibles, medibles. Cada número cuenta una historia distinta.</p>
+    </div>
+
+    <div class="goals-grid">
+      <div class="goal-card critical hero">
+        <div>
+          <div class="goal-label">LDL · Métrica #1</div>
+          <div class="goal-current">139 mg/dL</div>
+          <span class="goal-arrow">bajar a</span>
+        </div>
+        <div>
+          <div class="goal-target">&lt;115</div>
+          <div class="goal-unit">mg/dL · 90 días</div>
+        </div>
+      </div>
+
+      <div class="goal-card critical hero">
+        <div>
+          <div class="goal-label">Grasa corporal</div>
+          <div class="goal-current">37.5%</div>
+          <span class="goal-arrow">bajar a</span>
+        </div>
+        <div>
+          <div class="goal-target">33</div>
+          <div class="goal-unit">% · vía déficit sostenido</div>
+        </div>
+      </div>
+
+      <div class="goal-card">
+        <div class="goal-label">Peso</div>
+        <div class="goal-current">223 lb</div>
+        <span class="goal-arrow">bajar a</span>
+        <div class="goal-target">210</div>
+        <div class="goal-unit">libras</div>
+      </div>
+
+      <div class="goal-card">
+        <div class="goal-label">Cintura</div>
+        <div class="goal-current">112 cm</div>
+        <span class="goal-arrow">bajar a</span>
+        <div class="goal-target">106</div>
+        <div class="goal-unit">cm</div>
+      </div>
+
+      <div class="goal-card">
+        <div class="goal-label">Colesterol total</div>
+        <div class="goal-current">204</div>
+        <span class="goal-arrow">bajar a</span>
+        <div class="goal-target">&lt;190</div>
+        <div class="goal-unit">mg/dL</div>
+      </div>
+
+      <div class="goal-card positive">
+        <div class="goal-label">HDL · el protector</div>
+        <div class="goal-current">47</div>
+        <span class="goal-arrow" style="color:var(--forest);">subir a</span>
+        <div class="goal-target">&gt;50</div>
+        <div class="goal-unit">mg/dL</div>
+      </div>
+
+      <div class="goal-card positive">
+        <div class="goal-label">Vitamina D</div>
+        <div class="goal-current">27</div>
+        <span class="goal-arrow" style="color:var(--forest);">subir a</span>
+        <div class="goal-target">&gt;40</div>
+        <div class="goal-unit">ng/mL</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ========== FOOTER ========== -->
+<footer class="footer">
+  <div class="container">
+    <p class="footer-quote">
+      Este plan está diseñado para funcionar con 80% de adherencia, no 100%. La consistencia del 80% durante 90 días mueve los números. El perfeccionismo en dos semanas y luego el abandono no.
+    </p>
+    <div class="footer-meta">
+      Plan personalizado · Abril 2026 · Revisar labs en Julio
+    </div>
+  </div>
+</footer>
+
+<script>
+// ========================= MEALS DATA =========================
+const meals = {
+  A: {
+    mon: [
+      { time: 'DESAYUNO', icon: 'D', title: 'Avena con Manzana', items: ['Avena cocida 60g + canela', 'Manzana ½ rallada + chía 1 cda', '1 cdita mantequilla de maní'] },
+      { time: 'ALMUERZO', icon: 'A', title: 'Arroz con Pollo', items: ['Pollo a la plancha 180g', 'Arroz integral 1 taza cocida', 'Ensalada básica · lechuga y tomate + aceite oliva'] },
+      { time: 'CENA', icon: 'C', title: 'Taquitos de Res', items: ['Res molida 93%+ · 150g + pico de gallo', '3 tortillas pequeñas de maíz', 'Aguacate ¼ · o queso de hoja 20g'] },
+      { time: 'MERIENDA', icon: 'M', title: 'Yogur con Piña', items: ['Yogur griego natural 120g', 'Piña 1 taza', 'Chía 1 cucharada'] }
+    ],
+    tue: [
+      { time: 'DESAYUNO', icon: 'D', title: 'Huevos con Pan', items: ['2 huevos + 150g claras + tomate', '2 rebanadas pan integral', '1 mandarina'] },
+      { time: 'ALMUERZO', icon: 'A', title: 'Alitas al Horno', items: ['Alitas de pollo 200g', 'Batata asada 200g', 'Brócoli al vapor 2 tazas'] },
+      { time: 'CENA', icon: 'C', title: 'Crema de Auyama', items: ['Crema de auyama 2 tazas', '1 rebanada pan integral + queso de hoja 20g', '1 huevo duro'] },
+      { time: 'MERIENDA', icon: 'M', title: 'Banana con Maní', items: ['1 banana', '1 cdita mantequilla de maní'] }
+    ],
+    wed: [
+      { time: 'DESAYUNO', icon: 'D', title: 'Huevos con Guineíto', items: ['2 huevos + 150g claras', 'Guineíto verde hervido 200g', 'Tomate'] },
+      { time: 'ALMUERZO', icon: 'A', title: 'Arroz con Bistec', items: ['Bistec magro 180g', 'Arroz integral 1 taza cocida', 'Ensalada coleslaw · repollo + zanahoria'] },
+      { time: 'CENA', icon: 'C', title: 'Wrap de Atún', items: ['1 wrap integral grande + 2 latas atún', 'Lechuga + tomate', 'Aguacate ¼ · o mostaza-yogur como salsa'] },
+      { time: 'MERIENDA', icon: 'M', title: 'Pistachos y Mandarina', items: ['Pistachos 25g', '1 mandarina'] }
+    ],
+    thu: [
+      { time: 'DESAYUNO', icon: 'D', title: 'Avena con Manzana', items: ['Avena cocida 60g + canela', 'Manzana ½ + chía 1 cda', 'Café o té'] },
+      { time: 'ALMUERZO', icon: 'A', title: 'Pasta al Pesto', items: ['Pasta integral 85g en seco', 'Pesto 1 cda + pollo 170g', 'Ensalada básica · lechuga y tomate'] },
+      { time: 'CENA', icon: 'C', title: 'Lentejas con Pollo', items: ['Lentejas cocidas 1 taza', 'Pollo 150g', 'Ensalada básica · lechuga y tomate'], lentils: true },
+      { time: 'MERIENDA', icon: 'M', title: 'Yogur con Piña', items: ['Yogur griego natural 120g', 'Piña 1 taza', 'Avellanas 15g'] }
+    ],
+    fri: [
+      { time: 'DESAYUNO', icon: 'D', title: 'Huevos con Tortilla', items: ['2 huevos + 150g claras + tomate', '1 tortilla wrap integral', '1 mandarina'] },
+      { time: 'ALMUERZO', icon: 'A', title: 'Salmón con Batata', items: ['Salmón 180g', 'Batata asada 250g', 'Brócoli 2 tazas + aceite oliva'], salmon: true },
+      { time: 'CENA', icon: 'C', title: 'Taquitos de Res', items: ['Res molida 93%+ · 150g + pico de gallo', '3 tortillas pequeñas de maíz', 'Aguacate ¼ · o queso de hoja 20g'] },
+      { time: 'MERIENDA', icon: 'M', title: 'Banana Protein Shake', items: ['1 banana', '1 scoop whey protein', '200ml leche con proteína semidescremada'] }
+    ],
+    sat: [
+      { time: 'DESAYUNO', icon: 'D', title: 'Huevos con Plátano Maduro', items: ['2 huevos + 150g claras', 'Plátano maduro asado 200g', 'Café o té'] },
+      { time: 'ALMUERZO', icon: 'A', title: 'Arroz con Pollo', items: ['Pollo a la plancha 180g', 'Arroz integral 1 taza cocida', 'Ensalada de brócoli · zanahoria y cebolla'] },
+      { time: 'CENA', icon: 'C', title: 'Crema de Auyama', items: ['Crema de auyama 2 tazas', 'Pollo a la plancha 150g', '1 rebanada pan integral'] },
+      { time: 'MERIENDA', icon: 'M', title: 'Barrita de Proteína', items: ['1 barrita de proteína', '1 mandarina', 'Infusión'] }
+    ],
+    sun: [
+      { time: 'DESAYUNO', icon: 'D', title: 'Avena con Whey', items: ['Avena cocida 60g + canela', '1 scoop whey protein', '½ banana en rodajas'] },
+      { time: 'ALMUERZO', icon: 'A', title: 'Alitas al Horno', items: ['Alitas de pollo 200g', 'Batata asada 200g', 'Ensalada coleslaw · repollo + zanahoria'] },
+      { time: 'CENA', icon: 'C', title: 'Wrap de Atún', items: ['1 wrap integral grande + 2 latas atún', 'Lechuga + tomate', 'Aguacate ¼ · o mostaza-yogur como salsa'] },
+      { time: 'MERIENDA', icon: 'M', title: 'Yogur con Frutos Secos', items: ['Yogur griego natural 120g', 'Avellanas 20g', 'Cranberries secos 15g'] }
+    ]
+  },
+  B: {
+    mon: [
+      { time: 'DESAYUNO', icon: 'D', title: 'Huevos con Batata', items: ['2 huevos + 150g claras', 'Batata asada 200g', 'Tomate'] },
+      { time: 'ALMUERZO', icon: 'A', title: 'Pasta al Pesto', items: ['Pasta integral 85g en seco', 'Pesto 1.5 cdas + pollo 170g', 'Ensalada de brócoli · zanahoria y cebolla'] },
+      { time: 'CENA', icon: 'C', title: 'Lentejas con Pollo', items: ['Lentejas cocidas 1 taza', 'Pollo 150g', 'Ensalada coleslaw · repollo + zanahoria'], lentils: true },
+      { time: 'MERIENDA', icon: 'M', title: 'Yogur con Piña', items: ['Yogur griego natural 120g', 'Piña 1 taza', 'Chía 1 cucharada'] }
+    ],
+    tue: [
+      { time: 'DESAYUNO', icon: 'D', title: 'Overnight Oats', items: ['Avena 60g + 200ml leche con proteína', 'Canela + chía 1 cda', '½ manzana picada'] },
+      { time: 'ALMUERZO', icon: 'A', title: 'Taquitos de Res', items: ['Res molida 93%+ · 180g + pico de gallo', '3 tortillas pequeñas de maíz', 'Aguacate ¼ · o queso de hoja 20g'] },
+      { time: 'CENA', icon: 'C', title: 'Crema de Auyama', items: ['Crema de auyama 2 tazas', '1 rebanada pan integral + queso de hoja 20g', 'Pollo a la plancha 100g'] },
+      { time: 'MERIENDA', icon: 'M', title: 'Banana Protein Shake', items: ['1 banana', '1 scoop whey protein', '200ml leche con proteína semidescremada'] }
+    ],
+    wed: [
+      { time: 'DESAYUNO', icon: 'D', title: 'Huevos con Plátano Maduro', items: ['2 huevos + 150g claras', 'Plátano maduro asado 200g', 'Café o té'] },
+      { time: 'ALMUERZO', icon: 'A', title: 'Alitas al Horno', items: ['Alitas de pollo 200g', 'Batata asada 200g', 'Brócoli al vapor 2 tazas'] },
+      { time: 'CENA', icon: 'C', title: 'Wrap de Atún', items: ['1 wrap integral grande + 2 latas atún', 'Lechuga + tomate', 'Aguacate ¼ · o mostaza-yogur como salsa'] },
+      { time: 'MERIENDA', icon: 'M', title: 'Pistachos y Mandarina', items: ['Pistachos 25g', '1 mandarina'] }
+    ],
+    thu: [
+      { time: 'DESAYUNO', icon: 'D', title: 'Huevos con Pan', items: ['2 huevos + 150g claras + tomate', '2 rebanadas pan integral', '1 mandarina'] },
+      { time: 'ALMUERZO', icon: 'A', title: 'Arroz con Pollo', items: ['Pollo a la plancha 180g', 'Arroz integral 1 taza cocida', 'Ensalada coleslaw · repollo + zanahoria'] },
+      { time: 'CENA', icon: 'C', title: 'Lentejas con Res', items: ['Lentejas cocidas 1 taza', 'Res magra 150g', 'Ensalada básica · lechuga y tomate'], lentils: true },
+      { time: 'MERIENDA', icon: 'M', title: 'Yogur con Piña', items: ['Yogur griego natural 120g', 'Piña 1 taza', 'Chía 1 cucharada'] }
+    ],
+    fri: [
+      { time: 'DESAYUNO', icon: 'D', title: 'Avena con Manzana', items: ['Avena cocida 60g + canela', 'Manzana ½ + chía 1 cda', '1 cdita mantequilla de maní'] },
+      { time: 'ALMUERZO', icon: 'A', title: 'Salmón con Batata', items: ['Salmón 180g', 'Batata asada 250g', 'Brócoli 2 tazas + aceite oliva'], salmon: true },
+      { time: 'CENA', icon: 'C', title: 'Pasta al Pesto', items: ['Pasta integral 85g en seco', 'Pesto 1.5 cdas + pollo 170g', 'Ensalada básica · lechuga y tomate'] },
+      { time: 'MERIENDA', icon: 'M', title: 'Banana con Maní', items: ['1 banana', '1 cdita mantequilla de maní'] }
+    ],
+    sat: [
+      { time: 'DESAYUNO', icon: 'D', title: 'Huevos con Tortilla', items: ['2 huevos + 150g claras + tomate', '1 tortilla wrap integral', 'Aguacate ¼ · o 1 cda aceite oliva'] },
+      { time: 'ALMUERZO', icon: 'A', title: 'Alitas al Horno', items: ['Alitas de pollo 200g', 'Batata asada 200g', 'Ensalada coleslaw · repollo + zanahoria'] },
+      { time: 'CENA', icon: 'C', title: 'Taquitos de Res', items: ['Res molida 93%+ · 150g + pico de gallo', '3 tortillas pequeñas de maíz', 'Aguacate ¼ · o queso de hoja 20g'] },
+      { time: 'MERIENDA', icon: 'M', title: 'Barrita de Proteína', items: ['1 barrita de proteína', '1 mandarina', 'Infusión'] }
+    ],
+    sun: [
+      { time: 'DESAYUNO', icon: 'D', title: 'Huevos con Guineíto', items: ['2 huevos + 150g claras', 'Guineíto verde hervido 200g', 'Tomate'] },
+      { time: 'ALMUERZO', icon: 'A', title: 'Arroz con Bistec', items: ['Bistec magro 180g', 'Arroz integral 1 taza cocida', 'Ensalada de brócoli · zanahoria y cebolla'] },
+      { time: 'CENA', icon: 'C', title: 'Wrap de Atún', items: ['1 wrap integral grande + 2 latas atún', 'Lechuga + tomate', 'Aguacate ¼ · o mostaza-yogur como salsa'] },
+      { time: 'MERIENDA', icon: 'M', title: 'Yogur con Frutos Secos', items: ['Yogur griego natural 120g', 'Avellanas 20g', 'Cranberries secos 15g'] }
+    ]
+  }
+};
+
+
+// ====================== OVERDRIVE — View Transitions ======================
+function smoothUpdate(updateFn) {
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Fallback: no View Transitions API, or user prefers reduced motion
+  if (!document.startViewTransition || prefersReducedMotion) {
+    updateFn();
+    return;
+  }
+  document.documentElement.setAttribute('data-transitioning', '');
+  const transition = document.startViewTransition(updateFn);
+  transition.finished.finally(() => {
+    // Lock cards in visible state — prevents mealIn from replaying when attr removes
+    document.querySelectorAll('.meal-card').forEach(card => {
+      card.style.animation = 'none';
+      card.style.opacity = '1';
+      card.style.transform = 'none';
+    });
+    document.documentElement.removeAttribute('data-transitioning');
+  });
+}
+
+let currentWeek = 'A';
+let currentDay = 'mon';
+
+// Render meals
+function renderMeals(week, day) {
+  const grid = document.getElementById('mealsGrid');
+  grid.innerHTML = '';
+  meals[week][day].forEach((meal, i) => {
+    const card = document.createElement('div');
+    card.className = 'meal-card' + (meal.salmon ? ' salmon' : '');
+    card.dataset.slot = i;  /* 0-3 for view-transition-name */
+    /* Skip the mealIn entrance animation when a view-transition is running,
+       the browser handles the crossfade via ::view-transition-new */
+    if (!document.documentElement.hasAttribute('data-transitioning')) {
+      card.style.animationDelay = (i * 0.08) + 's';
+      card.style.animation = 'none';
+      void card.offsetWidth;
+      card.style.animation = '';
+    }
+    let badge = '';
+    if (meal.salmon) badge = '<div class="meal-badge">Día Salmón ★</div>';
+    else if (meal.lentils) badge = '<div class="meal-badge">Día Lentejas ★</div>';
+    card.innerHTML = `
+      ${badge}
+      <div class="meal-header">
+        <span class="meal-time">${meal.time}</span>
+        <div class="meal-icon">${meal.icon}</div>
+      </div>
+      <h3 class="meal-title">${meal.title}</h3>
+      <ul class="meal-items">
+        ${meal.items.map(item => `<li>${item}</li>`).join('')}
+      </ul>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// Week (ciclo quincenal) toggle
+document.querySelectorAll('.week-toggle-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.week-toggle-btn').forEach(b => {
+      b.classList.remove('active');
+      b.setAttribute('aria-selected', 'false');
+    });
+    btn.classList.add('active');
+    btn.setAttribute('aria-selected', 'true');
+    currentWeek = btn.dataset.week;
+    const metaEl = document.getElementById('weekMeta');
+    smoothUpdate(() => {
+      if (metaEl) {
+        metaEl.textContent = currentWeek === 'A' 
+          ? 'Ciclo A · arroz y taquitos de base' 
+          : 'Ciclo B · pasta y lentejas de base';
+      }
+      renderMeals(currentWeek, currentDay);
+    });
+  });
+});
+
+// Day tab switching
+document.querySelectorAll('.week-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.week-tab').forEach(t => {
+      t.classList.remove('active');
+      t.setAttribute('aria-selected', 'false');
+    });
+    tab.classList.add('active');
+    tab.setAttribute('aria-selected', 'true');
+    currentDay = tab.dataset.day;
+    smoothUpdate(() => renderMeals(currentWeek, currentDay));
+  });
+});
+
+// Auto-today detection
+function getTodayContext() {
+  const now = new Date();
+  const dayMap = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  const today = dayMap[now.getDay()];
+  
+  const dayOfMonth = now.getDate();
+  let weekOfMonth;
+  if (dayOfMonth <= 7) weekOfMonth = 1;
+  else if (dayOfMonth <= 14) weekOfMonth = 2;
+  else if (dayOfMonth <= 21) weekOfMonth = 3;
+  else weekOfMonth = 4;
+  
+  const cycle = (weekOfMonth === 1 || weekOfMonth === 3) ? 'A' : 'B';
+  return { today, cycle, weekOfMonth, now };
+}
+
+function getGreeting(hour) {
+  if (hour < 5)  return 'Buena madrugada';
+  if (hour < 12) return 'Buen día';
+  if (hour < 14) return 'Buen mediodía';
+  if (hour < 19) return 'Buena tarde';
+  return 'Buena noche';
+}
+
+function getSpecialDayBadge(today, cycle) {
+  // Friday = salmon day in both cycles
+  if (today === 'fri') return '★ Día Salmón';
+  // Thursday in cycle B = lentils day
+  if (today === 'thu' && cycle === 'B') return '★ Día Lentejas';
+  // Monday in cycle B = lentils starter day
+  if (today === 'mon' && cycle === 'B') return '★ Día Lentejas';
+  return null;
+}
+
+function updateTodayIndicator() {
+  const { today, cycle, weekOfMonth, now } = getTodayContext();
+  const dayNames = {
+    mon: 'Lunes', tue: 'Martes', wed: 'Miércoles', thu: 'Jueves',
+    fri: 'Viernes', sat: 'Sábado', sun: 'Domingo'
+  };
+  const dateStr = now.toLocaleDateString('es-DO', { day: 'numeric', month: 'long' });
+  
+  const greetingEl = document.getElementById('todayGreeting');
+  const dayEl = document.getElementById('todayDay');
+  const cycleEl = document.getElementById('todayCycle');
+  const badgeEl = document.getElementById('todayBadge');
+  
+  if (greetingEl) greetingEl.textContent = getGreeting(now.getHours()) + ', Alejo';
+  if (dayEl) dayEl.textContent = `${dayNames[today]} ${dateStr}`;
+  if (cycleEl) cycleEl.textContent = `Ciclo ${cycle} · semana ${weekOfMonth}`;
+  
+  const badge = getSpecialDayBadge(today, cycle);
+  if (badgeEl) {
+    if (badge) {
+      badgeEl.textContent = badge;
+      badgeEl.hidden = false;
+    } else {
+      badgeEl.hidden = true;
+    }
+  }
+  
+  // Mark today's day tab with dot
+  document.querySelectorAll('.week-tab').forEach(t => t.classList.remove('is-today'));
+  const todayTab = document.querySelector(`.week-tab[data-day="${today}"]`);
+  if (todayTab) todayTab.classList.add('is-today');
+}
+
+function autoSelectToday() {
+  const { today, cycle } = getTodayContext();
+  
+  // Switch to appropriate cycle (A or B)
+  const cycleBtn = document.querySelector(`.week-toggle-btn[data-week="${cycle}"]`);
+  if (cycleBtn && !cycleBtn.classList.contains('active')) {
+    document.querySelectorAll('.week-toggle-btn').forEach(b => {
+      b.classList.remove('active');
+      b.setAttribute('aria-selected', 'false');
+    });
+    cycleBtn.classList.add('active');
+    cycleBtn.setAttribute('aria-selected', 'true');
+    currentWeek = cycle;
+    const metaEl = document.getElementById('weekMeta');
+    if (metaEl) {
+      metaEl.textContent = currentWeek === 'A' 
+        ? 'Ciclo A · arroz y taquitos de base' 
+        : 'Ciclo B · pasta y lentejas de base';
+    }
+  }
+  
+  // Select today's day tab
+  const dayBtn = document.querySelector(`.week-tab[data-day="${today}"]`);
+  if (dayBtn && !dayBtn.classList.contains('active')) {
+    document.querySelectorAll('.week-tab').forEach(t => {
+      t.classList.remove('active');
+      t.setAttribute('aria-selected', 'false');
+    });
+    dayBtn.classList.add('active');
+    dayBtn.setAttribute('aria-selected', 'true');
+    currentDay = today;
+  }
+}
+
+// Run auto-today BEFORE first render
+updateTodayIndicator();
+autoSelectToday();
+
+// Message for the curious
+console.log(
+  '%c● %cPlan Nutricional · Alejo\n%cSi llegaste hasta aquí, hola. Este dashboard es un artefacto personal diseñado para la salud — labs, macros, menús, shopping list. CSS vanilla, JS mínimo, cero frameworks. Gracias por ver el código.',
+  'color: #B4532E; font-size: 20px;',
+  'color: #2D4A2B; font-family: Besley, serif; font-size: 16px; font-weight: 500; font-style: italic;',
+  'color: #3E342C; font-family: Geist, sans-serif; font-size: 12px; line-height: 1.5;'
+);
+
+
+// Brand mark easter egg
+const brandMark = document.querySelector('.brand-mark');
+if (brandMark) {
+  let spinCount = 0;
+  brandMark.addEventListener('click', () => {
+    brandMark.classList.remove('spun');
+    void brandMark.offsetWidth; // force reflow
+    brandMark.classList.add('spun');
+    spinCount++;
+    if (spinCount === 5) {
+      console.log('%c👋 Cinco vueltas. Hola de nuevo, Alejo.', 'color: #B4532E; font-style: italic;');
+    }
+  });
+}
+
+// Initialize meals
+renderMeals(currentWeek, currentDay);
+
+// ========================= SHOPPING LIST =========================
+const shoppingList = [
+  {
+    cat: 'Proteínas',
+    num: '01',
+    items: [
+      { id: 'p_pollo', name: 'Pechuga de pollo', qty: '4 kg' },
+      { id: 'p_alitas', name: 'Alitas de pollo', qty: '1.5 kg' },
+      { id: 'p_res', name: 'Res · bistec/magra', qty: '2 kg' },
+      { id: 'p_molida', name: 'Carne molida 93%+', qty: '2 kg' },
+      { id: 'p_salmon', name: 'Salmón · fresco o enlatado', qty: '800 g' },
+      { id: 'p_atun', name: 'Atún en agua', qty: '14 latas' },
+      { id: 'p_pavo', name: 'Pechuga de pavo · fiambre natural', qty: '500 g' },
+      { id: 'p_whey', name: 'Whey protein', qty: '1 lata' },
+      { id: 'p_barritas', name: 'Barritas de proteína', qty: '1 caja' }
+    ]
+  },
+  {
+    cat: 'Lácteos y Huevos',
+    num: '02',
+    items: [
+      { id: 'l_huevos', name: 'Huevos', qty: '4 docenas' },
+      { id: 'l_claras', name: 'Claras líquidas', qty: '3 cartones' },
+      { id: 'l_yogur', name: 'Yogur griego natural', qty: '2.5 kg' },
+      { id: 'l_leche_prot', name: 'Leche semidescremada con proteína', qty: '3 L' },
+      { id: 'l_leche', name: 'Leche deslactosada · opcional', qty: '1 L' },
+      { id: 'l_hoja', name: 'Queso de hoja', qty: '300 g' },
+      { id: 'l_mozarella', name: 'Queso mozarella', qty: '250 g' }
+    ]
+  },
+  {
+    cat: 'Vegetales',
+    num: '03',
+    items: [
+      { id: 'v_lechuga', name: 'Lechuga', qty: '4 cabezas' },
+      { id: 'v_tomate', name: 'Tomate', qty: '3 kg' },
+      { id: 'v_cebolla', name: 'Cebolla', qty: '1.5 kg' },
+      { id: 'v_ajo', name: 'Ajo', qty: '2 cabezas' },
+      { id: 'v_broccoli', name: 'Brócoli', qty: '8 cabezas' },
+      { id: 'v_zanahoria', name: 'Zanahoria', qty: '1.5 kg' },
+      { id: 'v_repollo', name: 'Repollo · coleslaw', qty: '2 cabezas' },
+      { id: 'v_auyama', name: 'Auyama', qty: '2.5 kg' },
+      { id: 'v_batata', name: 'Batata', qty: '4 kg' },
+      { id: 'v_guineito', name: 'Guineíto verde', qty: '8 unidades' },
+      { id: 'v_platano_m', name: 'Plátano maduro', qty: '6 unidades' },
+      { id: 'v_cilantro', name: 'Cilantro', qty: '2 manojos' },
+      { id: 'v_pimiento', name: 'Pimiento · pico de gallo', qty: '6 unidades' },
+      { id: 'v_aji_cub', name: 'Ají cubanela · sofrito base', qty: '10 unidades' },
+      { id: 'v_berenjena', name: 'Berenjena', qty: '3 unidades' },
+      { id: 'v_coliflor', name: 'Coliflor · arroz alt', qty: '4 cabezas' },
+      { id: 'v_platano_v', name: 'Plátano verde · mangú', qty: '8 unidades' },
+      { id: 'v_zucchini', name: 'Zucchini', qty: '4 unidades' }
+    ]
+  },
+  {
+    cat: 'Frutas',
+    num: '04',
+    items: [
+      { id: 'f_mandarina', name: 'Mandarinas', qty: '3 docenas' },
+      { id: 'f_banana', name: 'Bananas', qty: '3 docenas' },
+      { id: 'f_pina', name: 'Piña', qty: '5 unidades' },
+      { id: 'f_manzana', name: 'Manzanas', qty: '10 unidades' },
+      { id: 'f_aguacate', name: 'Aguacate · si hay temporada', qty: '2 docenas' },
+      { id: 'f_limon', name: 'Limón', qty: '1 docena' },
+      { id: 'f_berries', name: 'Frutos del bosque · congelados · LDL+', qty: '500 g' },
+      { id: 'f_lechoza', name: 'Lechoza', qty: '2 unidades' }
+    ]
+  },
+  {
+    cat: 'Granos y Legumbres',
+    num: '05',
+    items: [
+      { id: 'g_arroz', name: 'Arroz integral', qty: '1.5 kg' },
+      { id: 'g_avena', name: 'Avena integral', qty: '1 kg' },
+      { id: 'g_pasta', name: 'Pasta integral', qty: '500 g' },
+      { id: 'g_pan', name: 'Pan integral', qty: '3 panes' },
+      { id: 'g_tortillas_maiz', name: 'Tortillas de maíz pequeñas', qty: '1 paquete' },
+      { id: 'g_tortillas_trigo', name: 'Tortillas wrap integrales', qty: '1 paquete' },
+      { id: 'g_lentejas', name: 'Lentejas secas', qty: '1 kg' },
+      { id: 'g_quinoa', name: 'Quinoa', qty: '500 g' },
+      { id: 'g_habichuelas', name: 'Habichuelas rojas', qty: '1 kg' }
+    ]
+  },
+  {
+    cat: 'Grasas y Frutos Secos',
+    num: '06',
+    items: [
+      { id: 'gf_oliva', name: 'Aceite de oliva extra virgen', qty: '1 L' },
+      { id: 'gf_aguacate', name: 'Aceite de aguacate', qty: '500 ml' },
+      { id: 'gf_pb', name: 'Mantequilla de maní natural', qty: '1 frasco' },
+      { id: 'gf_pistachos', name: 'Pistachos', qty: '300 g' },
+      { id: 'gf_avellanas', name: 'Avellanas', qty: '300 g' },
+      { id: 'gf_almendras', name: 'Almendras · opcional', qty: '200 g' },
+      { id: 'gf_chia', name: 'Semillas de chía', qty: '500 g' },
+      { id: 'gf_mani', name: 'Maní natural sin sal', qty: '300 g' }
+    ]
+  },
+  {
+    cat: 'Despensa',
+    num: '07',
+    items: [
+      { id: 'd_pesto', name: 'Pesto', qty: '1 frasco' },
+      { id: 'd_mostaza', name: 'Mostaza Dijon · salsa wrap', qty: '1 frasco' },
+      { id: 'd_acv', name: 'Apple Cider Vinegar · ensaladas', qty: '1 botella' },
+      { id: 'd_soya', name: 'Salsa de soya', qty: '1 botella' },
+      { id: 'd_canela', name: 'Canela en polvo', qty: '1 frasco' },
+      { id: 'd_sazon', name: 'Sazón naturísimo', qty: '1 frasco' },
+      { id: 'd_cranberries', name: 'Cranberries secos', qty: '200 g' },
+      { id: 'd_chocolate', name: 'Chocolate 70%', qty: '1 barra' },
+      { id: 'd_popcorn', name: 'Maíz para palomitas · air pop', qty: '1 bolsa' },
+      { id: 'd_sal_hima', name: 'Sal del Himalaya', qty: '1 bolsa' },
+      { id: 'd_comino', name: 'Comino · sazón DR', qty: '1 frasco' },
+      { id: 'd_matcha', name: 'Matcha · antioxidantes', qty: '1 frasco' }
+    ]
+  }
+];
+
+const STORAGE_KEY = 'abacus_shopping_v2';
+
+function loadShoppingState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveShoppingState(state) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    console.warn('No se pudo guardar el estado de la lista');
+  }
+}
+
+function updateShoppingProgress() {
+  const state = loadShoppingState();
+  const totalItems = shoppingList.reduce((sum, cat) => sum + cat.items.length, 0);
+  const checkedItems = Object.values(state).filter(v => v).length;
+  const pct = totalItems > 0 ? (checkedItems / totalItems) * 100 : 0;
+  
+  document.getElementById('progressFill').style.transform = `scaleX(${pct / 100})`;
+  document.getElementById('progressChecked').textContent = checkedItems;
+  document.getElementById('progressTotal').textContent = totalItems;
+  
+  const labelEl = document.getElementById('progressLabel');
+  if (pct === 0) labelEl.textContent = 'Iniciar lista';
+  else if (pct < 30) labelEl.textContent = 'Recién empezando';
+  else if (pct < 60) labelEl.textContent = 'Vas a medio camino';
+  else if (pct < 100) labelEl.textContent = 'Casi completa';
+  else labelEl.textContent = '¡Lista completa! Todo a mano para el mes.';
+  
+  // Update per-category progress
+  shoppingList.forEach(cat => {
+    const catEl = document.querySelector(`[data-cat="${cat.num}"]`);
+    if (catEl) {
+      const progEl = catEl.querySelector('.shopping-cat-progress');
+      const catChecked = cat.items.filter(it => state[it.id]).length;
+      progEl.textContent = `${catChecked} / ${cat.items.length}`;
+      if (catChecked === cat.items.length) progEl.classList.add('complete');
+      else progEl.classList.remove('complete');
+    }
+  });
+}
+
+function renderShoppingList() {
+  const state = loadShoppingState();
+  const container = document.getElementById('shoppingCategories');
+  container.innerHTML = '';
+  
+  shoppingList.forEach(cat => {
+    const catDiv = document.createElement('div');
+    catDiv.className = 'shopping-cat';
+    catDiv.dataset.cat = cat.num;
+    
+    const checkedCount = cat.items.filter(it => state[it.id]).length;
+    
+    catDiv.innerHTML = `
+      <div class="shopping-cat-header">
+        <div class="shopping-cat-title">
+          <span class="cat-num">§${cat.num}</span>
+          ${cat.cat}
+        </div>
+        <div class="shopping-cat-progress ${checkedCount === cat.items.length ? 'complete' : ''}">${checkedCount} / ${cat.items.length}</div>
+      </div>
+      <div class="shopping-items">
+        ${cat.items.map(item => `
+          <label class="shop-item" for="chk_${item.id}">
+            <input type="checkbox" id="chk_${item.id}" data-id="${item.id}" ${state[item.id] ? 'checked' : ''}>
+            <span class="custom-check"></span>
+            <span class="item-name">${item.name}</span>
+            <span class="item-qty">${item.qty}</span>
+          </label>
+        `).join('')}
+      </div>
+    `;
+    container.appendChild(catDiv);
+  });
+  
+  // Attach listeners
+  container.querySelectorAll('.shop-item input').forEach(input => {
+    input.addEventListener('change', (e) => {
+      const state = loadShoppingState();
+      state[e.target.dataset.id] = e.target.checked;
+      saveShoppingState(state);
+      updateShoppingProgress();
+    });
+  });
+  
+  updateShoppingProgress();
+}
+
+// Reset button with undo toast (no native confirm)
+let undoTimeout = null;
+let previousState = null;
+
+function showToast(message, showUndo) {
+  const existing = document.getElementById('toastMsg');
+  if (existing) existing.remove();
+  
+  const toast = document.createElement('div');
+  toast.id = 'toastMsg';
+  toast.className = 'toast';
+  toast.setAttribute('role', 'status');
+  toast.setAttribute('aria-live', 'polite');
+  toast.innerHTML = `
+    <span class="toast-text">${message}</span>
+    ${showUndo ? '<button class="toast-undo" id="toastUndo">Deshacer</button>' : ''}
+  `;
+  document.body.appendChild(toast);
+  
+  // Slide in
+  requestAnimationFrame(() => toast.classList.add('visible'));
+  
+  // Auto dismiss after 5s
+  const dismiss = () => {
+    toast.classList.remove('visible');
+    setTimeout(() => toast.remove(), 400);
+  };
+  
+  undoTimeout = setTimeout(dismiss, 5000);
+  
+  if (showUndo) {
+    document.getElementById('toastUndo').addEventListener('click', () => {
+      clearTimeout(undoTimeout);
+      if (previousState !== null) {
+        saveShoppingState(previousState);
+        renderShoppingList();
+        previousState = null;
+      }
+      dismiss();
+    });
+  }
+}
+
+document.getElementById('shoppingReset').addEventListener('click', () => {
+  previousState = loadShoppingState();
+  const hasAnyChecked = Object.values(previousState).some(v => v);
+  saveShoppingState({});
+  renderShoppingList();
+  showToast(hasAnyChecked ? 'Lista reseteada' : 'Lista ya estaba vacía', hasAnyChecked);
+});
+
+// Meal prep checklist
+const PREP_KEY = 'abacus_prep_v1';
+
+function loadPrepState() {
+  try { const r = localStorage.getItem(PREP_KEY); return r ? JSON.parse(r) : {}; }
+  catch(e) { return {}; }
+}
+
+function savePrepState(s) {
+  try { localStorage.setItem(PREP_KEY, JSON.stringify(s)); } catch(e) {}
+}
+
+function updatePrepProgress(cycle) {
+  const total = cycle === 'A' ? 9 : 11;
+  const state = loadPrepState();
+  const prefix = 'prep_' + cycle.toLowerCase() + '_';
+  const checked = Object.keys(state).filter(k => k.startsWith(prefix) && state[k]).length;
+  const pct = total > 0 ? checked / total : 0;
+  const fill = document.getElementById('prepFill' + cycle);
+  const countEl = document.getElementById('prepChecked' + cycle);
+  const labelEl = document.getElementById('prepLabel' + cycle);
+  if (fill) fill.style.transform = `scaleX(${pct})`;
+  if (countEl) countEl.textContent = checked;
+  if (labelEl) {
+    if (pct === 0) { labelEl.textContent = 'Iniciar prep'; labelEl.className = 'prep-progress-label'; }
+    else if (pct < 0.5) { labelEl.textContent = 'Arrancando…'; labelEl.className = 'prep-progress-label'; }
+    else if (pct < 1) { labelEl.textContent = 'Vas a la mitad'; labelEl.className = 'prep-progress-label'; }
+    else { labelEl.textContent = '¡Prep completo! 💪'; labelEl.className = 'prep-progress-label done'; }
+  }
+}
+
+function initPrepChecklist(cycle) {
+  const state = loadPrepState();
+  const container = document.getElementById('prepSteps' + cycle);
+  if (!container) return;
+  container.querySelectorAll('input[data-prep-id]').forEach(input => {
+    if (state[input.dataset.prepId]) input.checked = true;
+    input.addEventListener('change', () => {
+      const s = loadPrepState();
+      s[input.dataset.prepId] = input.checked;
+      savePrepState(s);
+      updatePrepProgress(cycle);
+    });
+  });
+  updatePrepProgress(cycle);
+
+  const resetBtn = document.getElementById('prepReset' + cycle);
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      const s = loadPrepState();
+      const prefix = 'prep_' + cycle.toLowerCase() + '_';
+      Object.keys(s).filter(k => k.startsWith(prefix)).forEach(k => delete s[k]);
+      savePrepState(s);
+      container.querySelectorAll('input[data-prep-id]').forEach(i => { i.checked = false; });
+      updatePrepProgress(cycle);
+    });
+  }
+}
+
+initPrepChecklist('A');
+initPrepChecklist('B');
+
+// Meal prep cycle toggle
+document.querySelectorAll('.prep-cycle-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.prep-cycle-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.prep-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    const cycle = btn.dataset.prep;
+    document.getElementById('prep' + cycle).classList.add('active');
+    const metaEl = document.getElementById('prepMeta');
+    if (metaEl) {
+      metaEl.textContent = cycle === 'A'
+        ? 'Ciclo A · arroz + pollo + alitas + auyama'
+        : 'Ciclo B · lentejas + pasta + más pollo + auyama';
+    }
+  });
+});
+
+(function syncPrepCycle() {
+  const { cycle } = getTodayContext();
+  const prepBtn = document.querySelector('.prep-cycle-btn[data-prep="' + cycle + '"]');
+  if (prepBtn && !prepBtn.classList.contains('active')) prepBtn.click();
+})();
+
+// Initialize shopping list
+renderShoppingList();
+
+// Timeline milestones
+document.querySelectorAll('.milestone').forEach(m => {
+  m.addEventListener('click', () => {
+    document.querySelectorAll('.milestone').forEach(x => {
+      x.classList.remove('active');
+      x.setAttribute('aria-selected', 'false');
+    });
+    document.querySelectorAll('.timeline-panel').forEach(x => x.classList.remove('active'));
+    m.classList.add('active');
+    m.setAttribute('aria-selected', 'true');
+    document.querySelector(`.timeline-panel[data-panel="${m.dataset.panel}"]`).classList.add('active');
+  });
+});
+
+// Scroll reveal
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('in');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.08 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Donut chart animation
+function animateDonut() {
+  const segs = document.querySelectorAll('.donut-seg');
+  setTimeout(() => {
+    segs.forEach(seg => {
+      const length = parseFloat(seg.dataset.length);
+      seg.style.transition = 'stroke-dasharray 1.8s cubic-bezier(0.16, 1, 0.3, 1)';
+      seg.style.strokeDasharray = `${length} 691`;
+      // Offset by rotating the whole circle - we need to set stroke-dashoffset
+      const offset = parseFloat(seg.dataset.offset);
+      seg.style.strokeDashoffset = `-${offset}`;
+    });
+  }, 300);
+}
+
+// Animate labs markers
+function animateLabs() {
+  const labMarkers = document.querySelectorAll('.lab-bar-marker');
+  labMarkers.forEach(marker => {
+    const target = marker.style.left;
+    marker.style.left = '0%';
+    setTimeout(() => {
+      marker.style.left = target;
+    }, 400);
+  });
+}
+
+// Animate macro bars
+function animateMacros() {
+  const bars = document.querySelectorAll('.macro-bar-fill');
+  bars.forEach((bar, i) => {
+    const width = parseFloat(bar.dataset.width);
+    setTimeout(() => {
+      bar.style.transform = `scaleX(${width / 100})`;
+    }, 400 + (i * 150));
+  });
+}
+
+// Run on load
+window.addEventListener('load', () => {
+  animateDonut();
+  animateLabs();
+  animateMacros();
+});
+
+// Observe macros section for re-trigger
+const macrosObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      animateMacros();
+      animateDonut();
+      macrosObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.3 });
+
+const macrosSection = document.querySelector('#macros');
+if (macrosSection) macrosObserver.observe(macrosSection);
+
+// Hero metrics: stagger in + count-up for first two numbers
+const metricsSpans = document.querySelectorAll('.hero-metrics-strip span');
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+metricsSpans.forEach((span, i) => {
+  span.style.opacity = '0';
+  span.style.transform = 'translateY(8px)';
+  span.style.transition = 'opacity 0.6s ease, transform 0.6s cubic-bezier(0.16,1,0.3,1)';
+  span.style.transitionDelay = `${0.6 + (i * 0.12)}s`;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      span.style.opacity = '1';
+      span.style.transform = 'translateY(0)';
+    });
+  });
+});
+
+// Count-up animation for hero metrics
+function countUpEl(el, targetNum, duration, formatFn) {
+  if (prefersReducedMotion) {
+    el.textContent = formatFn(targetNum);
+    return;
+  }
+  const start = performance.now();
+  function step(now) {
+    const t = Math.min(1, (now - start) / duration);
+    const ease = 1 - Math.pow(1 - t, 4);  /* ease-out-quart */
+    const current = targetNum * ease;
+    el.textContent = formatFn(current);
+    if (t < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+// Count first metric (2,250) and second (−450) on page load
+setTimeout(() => {
+  const firstStrong = document.querySelector('.hero-metrics-strip span:nth-child(1) strong');
+  const secondStrong = document.querySelector('.hero-metrics-strip span:nth-child(2) strong');
+  
+  if (firstStrong) {
+    countUpEl(firstStrong, 2250, 1400, (n) => Math.round(n).toLocaleString('es-DO'));
+  }
+  if (secondStrong) {
+    countUpEl(secondStrong, 450, 1400, (n) => '−' + Math.round(n).toLocaleString('es-DO'));
+  }
+  /* Third metric is a range "0.7–1", skip counting */
+}, 900);
+</script>
+
+</body>
+</html>

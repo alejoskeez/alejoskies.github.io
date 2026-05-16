@@ -1,0 +1,4491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Guía de Skincare — v24</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+/* ── DESIGN TOKENS ─────────────────────────────────── */
+:root {
+  /* Color palette — OKLCH-aligned warm neutrals */
+  --c-bg:          #FAF8F4;
+  --c-surface:     #FFFEFB;
+  --c-border:      #E6E1D9;
+  --c-text:        #1E1C19;
+  --c-text-2:      #5C5852;
+  --c-text-3:      #7A746C;   /* was #9A948C — darkened for 4.6:1 contrast on bg */
+
+  /* Brand — Sage */
+  --c-sage:        #4A7055;
+  --c-sage-mid:    #4E6E57;   /* was #7C9A85 — darkened for 4.5:1+ contrast on bg */
+  --c-sage-light:  #B8D4BE;
+  --c-sage-tint:   #EBF3EE;
+
+  /* Brand — Terracotta / Warm amber */
+  --c-terra:       #C4714A;
+  --c-terra-light: #E8C4B0;
+  --c-terra-tint:  #FBF0EA;
+
+  /* Semantic — Gold */
+  --c-gold:        #8A6A28;   /* was #B8924A — darkened for 4.5:1 contrast on tint */
+  --c-gold-tint:   #FBF4E8;
+
+  /* Semantic — Rash/Purple */
+  --c-rash:        #7A5190;
+  --c-rash-tint:   #F3EEF9;
+
+  /* Semantic — Alert Red */
+  --c-red:         #B84040;
+  --c-red-tint:    #FBF0F0;
+
+  /* Semantic — Blue */
+  --c-blue:        #3B6FA0;
+  --c-blue-tint:   #EBF2FA;
+
+  --c-sage-rgb:      74, 112, 85;  /* for rgba() shadow use */
+  /* Semantic — Teal (body) */
+  --c-teal:        #2E7D8C;
+  --c-teal-tint:   #E8F5F7;
+
+  /* Spacing scale */
+  --sp-1:  4px;
+  --sp-2:  8px;
+  --sp-3:  12px;
+  --sp-4:  16px;
+  --sp-5:  20px;
+  --sp-6:  24px;
+  --sp-8:  32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+
+  /* Typography */
+  --font-serif: 'DM Serif Display', Georgia, serif;
+  --font-sans:  'DM Sans', system-ui, sans-serif;
+
+  /* Radius */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.04);
+
+  /* Z-index scale — semantic tiers for stacking context */
+  --z-base:     1;     /* default in-flow elements */
+  --z-sticky:   100;   /* scroll progress bar */
+  --z-overlay:  900;   /* nav backdrop sitting under expanded nav */
+  --z-floating: 950;   /* floating nav (FAB) */
+  --z-modal:    1000;  /* walkthrough overlay */
+  --z-toast:    5000;  /* transient notifications (none yet) */
+  --z-confetti: 8000;  /* easter-egg celebration layer */
+  --z-skip:     10000; /* skip link must always be reachable */
+}
+
+
+/* ── SCREEN READER ONLY ─────────────────────────────── */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── SKIP LINK — accessibility ───────────────────────── */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  background: var(--c-sage);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 0 0 var(--r-md) var(--r-md);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  z-index: var(--z-skip);
+  transition: top .2s ease;
+}
+.skip-link:focus {
+  top: 0;
+}
+
+/* ── RESET & BASE ───────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--c-bg);
+  font-family: var(--font-sans);
+  color: var(--c-text);
+  font-size: 14px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── ANIMATIONS ─────────────────────────────────────── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── LAYOUT ─────────────────────────────────────────── */
+.page {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: var(--sp-12) var(--sp-10);
+}
+/* Major chapter sections get an extra inhale of vertical breathing space
+   so the eye registers "new chapter" rather than "more of the same".
+   Fluid via clamp so it scales gracefully from phone to desktop. */
+.page.page-break {
+  padding-top: clamp(var(--sp-16), 9vw, 112px);
+  page-break-before: always;
+  break-before: page;
+}
+.page-break { page-break-before: always; break-before: page; }
+.divider { height: 1px; background: var(--c-border); margin: var(--sp-8) 0; }
+
+/* ── COVER ──────────────────────────────────────────── */
+.cover {
+  background: var(--c-sage);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: var(--sp-16) var(--sp-10);
+  position: relative;
+  overflow: hidden;
+}
+.cover::before {
+  content: '';
+  position: absolute;
+  top: -100px; right: -100px;
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  background: oklch(55% .12 150 / .12);
+  pointer-events: none;
+}
+.cover::after {
+  content: '';
+  position: absolute;
+  bottom: -80px; left: -80px;
+  width: 300px; height: 300px;
+  border-radius: 50%;
+  background: oklch(55% .12 150 / .08);
+  pointer-events: none;
+}
+.cover-badge {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--c-sage-light);
+  margin-bottom: var(--sp-6);
+  animation: fadeIn .8s ease both;
+}
+.cover h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(48px, 8vw, 72px);
+  color: #fff;
+  line-height: 1.0;
+  margin-bottom: var(--sp-3);
+  animation: fadeInUp .6s ease both .1s;
+}
+.cover h1 em { font-style: italic; color: var(--c-sage-light); }
+.cover-subtitle {
+  font-size: 15px;
+  color: rgba(255,255,255,.68);
+  font-weight: 300;
+  margin-bottom: var(--sp-10);
+  animation: fadeInUp .6s ease both .2s;
+}
+.cover-divider {
+  width: 48px;
+  height: 1px;
+  background: var(--c-sage-light);
+  margin: 0 auto var(--sp-10);
+  opacity: .4;
+  animation: fadeIn .8s ease both .3s;
+}
+.cover-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-5);
+  animation: fadeInUp .6s ease both .35s;
+}
+.cover-meta-row {
+  display: flex;
+  gap: var(--sp-10);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.cover-meta-item { text-align: center; }
+.cover-meta-item .label,
+.cover-meta-priority .label {
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--c-sage-light);
+  opacity: .7;
+  display: block;
+  margin-bottom: 4px;
+}
+.cover-meta-item .value {
+  font-size: 13px;
+  color: rgba(255,255,255,.85);
+  font-weight: 500;
+}
+/* Sage rule separating the 3 identity facts above from the priority below */
+.cover-meta-rule {
+  width: 36px;
+  height: 1px;
+  background: var(--c-sage-light);
+  opacity: .35;
+}
+/* Priority gets a slightly bigger, brighter treatment — it's the
+   what-we're-actually-solving-for, distinct from the demographic facts. */
+.cover-meta-priority {
+  text-align: center;
+}
+.cover-meta-priority .label {
+  color: var(--c-sage-light);
+  opacity: .85;
+}
+.cover-meta-priority .value {
+  display: block;
+  font-size: 14px;
+  color: white;
+  font-weight: 600;
+  letter-spacing: .15px;
+}
+.cover-note {
+  position: absolute;
+  bottom: var(--sp-8);
+  font-size: 10px;
+  color: rgba(255,255,255,.25);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* ── SECTION HEADER ─────────────────────────────────── */
+.section-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-6);
+  padding-bottom: var(--sp-4);
+  border-bottom: 1px solid var(--c-border);
+}
+.section-num {
+  --num-color: var(--c-sage);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--num-color);
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 3px;
+  position: relative;
+}
+.section-num.warn  { --num-color: var(--c-gold); }
+.section-num.teal  { --num-color: var(--c-teal); }
+.section-num.rash  { --num-color: var(--c-rash); }
+/* Chapter mark — a small colored rule above the section number on major
+   chapter starts, acting as a typographic "page turn" cue. Inherits the
+   num's color so it always coordinates. */
+.page.page-break .section-num::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -14px;
+  width: 28px;
+  height: 1.5px;
+  background: var(--num-color);
+  opacity: .6;
+  border-radius: 999px;
+}
+.section-title {
+  font-family: var(--font-serif);
+  font-size: clamp(22px, 4vw, 28px);
+  color: var(--c-text);
+  line-height: 1.1;
+}
+.section-title span {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--c-sage-mid);
+  margin-bottom: 3px;
+}
+
+/* ── CHEATSHEET ─────────────────────────────────────── */
+.cheatsheet {
+  background: var(--c-sage);
+  border-radius: var(--r-xl);
+  padding: var(--sp-8);
+  color: white;
+  margin-bottom: var(--sp-6);
+}
+.cheat-title {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  color: white;
+  margin-bottom: var(--sp-6);
+  text-align: center;
+  letter-spacing: .3px;
+}
+.cheat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-6);
+}
+.cheat-col-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--c-sage-light);
+  margin-bottom: var(--sp-3);
+}
+.cheat-step {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: flex-start;
+  margin-bottom: var(--sp-2);
+}
+.cheat-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.14);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background .2s;
+}
+.cheat-num.hi  { background: var(--c-sage-light); color: var(--c-sage); }
+.cheat-num.pur { background: rgba(122,81,144,.5); }
+.cheat-text {
+  font-size: 12px;
+  color: rgba(255,255,255,.8);
+  line-height: 1.4;
+}
+.cheat-text strong { color: white; }
+.cheat-note {
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-4);
+  border-top: 1px solid rgba(255,255,255,.12);
+  font-size: 12px;
+  color: rgba(255,255,255,.62);
+  text-align: center;
+}
+
+/* ── ALERTS / CALLOUTS ──────────────────────────────── */
+.callout {
+  border-radius: var(--r-md);
+  padding: var(--sp-4) var(--sp-5);
+  margin-bottom: var(--sp-4);
+  display: flex;
+  gap: var(--sp-4);
+  border: 1px solid transparent;
+  transition: box-shadow .2s;
+}
+.callout:hover { box-shadow: var(--shadow-sm); }
+.callout.info    { background: var(--c-sage-tint);  border-color: var(--c-sage-light); }
+.callout.warn    { background: var(--c-gold-tint);  border-color: #D9C080; }
+.callout.danger  { background: var(--c-red-tint);   border-color: #DCACAC; }
+.callout.rash    { background: var(--c-rash-tint);  border-color: #C4A8D8; }
+.callout.blue    { background: var(--c-blue-tint);  border-color: #A8C4DC; }
+.callout.teal    { background: var(--c-teal-tint);  border-color: #90C4CC; }
+.callout.terra   { background: var(--c-terra-tint); border-color: var(--c-terra-light); }
+.callout-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.callout-body .callout-title {
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 3px;
+  color: var(--c-text);
+}
+.callout-body p { font-size: 12px; color: var(--c-text-2); line-height: 1.55; }
+
+/* ── STEPS ──────────────────────────────────────────── */
+.steps { display: flex; flex-direction: column; gap: var(--sp-3); }
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  padding: var(--sp-4);
+  transition: box-shadow .2s, border-color .2s;
+}
+.step:hover { box-shadow: var(--shadow-sm); border-color: var(--c-sage-light); }
+.step.step-epiduo  { border-color: var(--c-sage-light); background: var(--c-sage-tint); }
+.step.step-rest    { border-color: var(--c-border); }
+.step.step-rash    { border-color: #C4A8D8; background: var(--c-rash-tint); }
+.step.step-body    { border-color: #90C4CC; background: var(--c-teal-tint); }
+.step.step-no      { border-color: #DCACAC; background: var(--c-red-tint); }
+.step.step-new     { border-color: var(--c-blue-tint); background: var(--c-blue-tint); }
+.step-n {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--c-sage);
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.step-n.pm   { background: #3A5E47; }
+.step-n.alt  { background: var(--c-terra); }
+.step-n.pur  { background: var(--c-rash); }
+.step-n.body { background: var(--c-teal); }
+.step-n.no   { background: var(--c-red); }
+.step-n.sub  { background: var(--c-blue); }
+.step-body { flex: 1; min-width: 0; }
+.step-name {
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: -.005em;
+  color: var(--c-text);
+  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+.step-desc { font-size: 12px; color: var(--c-text-2); line-height: 1.5; }
+
+/* ── BADGES & TAGS ──────────────────────────────────── */
+.badge {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.badge-sage  { background: var(--c-sage); color: white; }
+.badge-terra { background: var(--c-terra); color: white; }
+.badge-blue  { background: var(--c-blue); color: white; }
+.badge-teal  { background: var(--c-teal); color: white; }
+.badge-rash  { background: var(--c-rash); color: white; }
+.badge-gold  { background: var(--c-gold); color: white; }
+.badge-red   { background: var(--c-red); color: white; }
+
+.tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-top: var(--sp-2);
+}
+.tag-keep    { background: var(--c-sage-tint);  color: var(--c-sage); }
+.tag-caution { background: var(--c-gold-tint);  color: var(--c-gold); }
+.tag-replace { background: var(--c-red-tint);   color: var(--c-red); }
+.tag-hair    { background: #EEE8F8; color: #5A3E8B; }
+.tag-body    { background: var(--c-teal-tint);  color: var(--c-teal); }
+.tag-removed { background: #EBEBEB; color: #888; text-decoration: line-through; }
+.tag-upgrade { background: var(--c-terra-tint); color: var(--c-terra); }
+
+/* ── PHASE GRID ─────────────────────────────────────── */
+.phase-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-6);
+}
+.phase-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  padding: var(--sp-5);
+  transition: box-shadow .2s;
+}
+.phase-card:hover { box-shadow: var(--shadow-sm); }
+.phase-card.pc-rash { background: var(--c-rash-tint); border-color: #C4A8D8; }
+.phase-badge {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  background: var(--c-sage);
+  color: white;
+  padding: 3px 10px;
+  border-radius: 12px;
+  margin-bottom: var(--sp-3);
+}
+.phase-badge.pb-rash { background: var(--c-rash); }
+.phase-title {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  margin-bottom: var(--sp-2);
+}
+.phase-detail { font-size: 11px; color: var(--c-text-2); line-height: 1.55; }
+
+/* ── PRODUCT CARDS ──────────────────────────────────── */
+.product-list { display: flex; flex-direction: column; gap: var(--sp-3); }
+.product-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-4);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  padding: var(--sp-4);
+  transition: box-shadow .2s, border-color .2s;
+}
+.product-card:hover { box-shadow: var(--shadow-sm); }
+.product-card.pc-upgrade { border-color: #D9C080; background: var(--c-gold-tint); }
+.product-card.pc-warn    { border-color: #D9C080; background: var(--c-gold-tint); }
+.product-card.pc-red     { border-color: #DCACAC; background: var(--c-red-tint); }
+.product-card.pc-blue    { border-color: #A8C4DC; background: var(--c-blue-tint); }
+.product-card.pc-teal    { border-color: #90C4CC; background: var(--c-teal-tint); }
+.product-card.pc-removed { border-color: #CCC; background: #F5F5F5; opacity: .65; }
+.product-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+  background: var(--c-sage-tint);
+}
+.product-icon.pi-warn  { background: var(--c-gold-tint); }
+.product-icon.pi-red   { background: var(--c-red-tint); }
+.product-icon.pi-blue  { background: var(--c-blue-tint); }
+.product-icon.pi-teal  { background: var(--c-teal-tint); }
+.product-icon.pi-gray  { background: #EBEBEB; }
+.product-info { flex: 1; min-width: 0; }
+.product-name {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--c-text);
+  margin-bottom: 3px;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+.product-desc { font-size: 11px; color: var(--c-text-2); line-height: 1.55; }
+
+/* ── PROFILE / SUMMARY ──────────────────────────────── */
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-6);
+}
+.summary-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  padding: var(--sp-5);
+}
+.summary-card.full { grid-column: 1 / -1; }
+.s-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--c-sage-mid);
+  margin-bottom: var(--sp-2);
+}
+.s-title {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  margin-bottom: var(--sp-2);
+}
+.s-text { font-size: 12px; color: var(--c-text-2); }
+.tag-list { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }
+.tl-concern {
+  background: var(--c-gold-tint);
+  color: var(--c-terra);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+.tl-strength {
+  background: var(--c-sage-tint);
+  color: var(--c-sage);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+/* ── SUPPLEMENT CARDS ───────────────────────────────── */
+.supp-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+.supp-card {
+  border-radius: var(--r-md);
+  padding: var(--sp-4);
+  border: 1px solid transparent;
+}
+.supp-card.watch { background: var(--c-gold-tint);  border-color: #D9C080; }
+.supp-card.safe  { background: var(--c-sage-tint);  border-color: var(--c-sage-light); }
+.supp-card.new   { background: var(--c-blue-tint);  border-color: #A8C4DC; }
+.supp-name {
+  font-weight: 700;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+.supp-card.watch .supp-name { color: var(--c-gold); }
+.supp-card.safe  .supp-name { color: var(--c-sage); }
+.supp-card.new   .supp-name { color: var(--c-blue); }
+.supp-note { font-size: 11px; color: var(--c-text-2); line-height: 1.5; }
+
+/* ── SUPPLEMENT TABLE ───────────────────────────────── */
+.supp-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: var(--r-md);
+}
+.supp-table { width: 100%; border-collapse: collapse; min-width: 480px; }
+.supp-table th {
+  background: var(--c-sage);
+  color: white;
+  padding: var(--sp-3) var(--sp-4);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-align: left;
+}
+.supp-table th:first-child { border-radius: var(--r-sm) 0 0 0; }
+.supp-table th:last-child  { border-radius: 0 var(--r-sm) 0 0; }
+.supp-table td {
+  padding: var(--sp-3) var(--sp-4);
+  font-size: 12px;
+  border-bottom: 1px solid var(--c-border);
+  color: var(--c-text);
+  vertical-align: top;
+  background: var(--c-surface);
+}
+.supp-table tr:last-child td { border-bottom: none; }
+.supp-table td:first-child { font-weight: 600; color: var(--c-sage); white-space: nowrap; }
+
+/* ── BODY VERDICT GRID ──────────────────────────────── */
+.body-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-5);
+}
+.bv-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  padding: var(--sp-3) var(--sp-2);
+  text-align: center;
+  transition: box-shadow .2s;
+}
+.bv-card:hover { box-shadow: var(--shadow-sm); }
+.bv-icon { font-size: 18px; display: block; margin-bottom: 5px; }
+.bv-name { font-size: 10px; font-weight: 600; color: var(--c-text); margin-bottom: 5px; line-height: 1.3; }
+.bv-tag {
+  display: inline-block;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  padding: 2px 5px;
+  border-radius: 3px;
+}
+.bvt-keep    { background: var(--c-sage-tint);  color: var(--c-sage); }
+.bvt-caution { background: var(--c-gold-tint);  color: var(--c-gold); }
+.bvt-replace { background: var(--c-red-tint);   color: var(--c-red); }
+.bvt-hair    { background: #EEE8F8; color: #5A3E8B; }
+
+/* ── TIMELINE ────────────────────────────────────────── */
+.timeline { display: flex; flex-direction: column; gap: 0; }
+.tl-item { display: flex; gap: var(--sp-5); }
+.tl-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 76px;
+  flex-shrink: 0;
+}
+.tl-period {
+  background: var(--c-sage);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 6px;
+  text-align: center;
+  white-space: nowrap;
+}
+.tl-period.tp-rash { background: var(--c-rash); }
+.tl-line {
+  width: 1px;
+  background: var(--c-border);
+  flex: 1;
+  margin: 5px 0;
+  min-height: 16px;
+}
+.tl-content {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  padding: var(--sp-4);
+  margin-bottom: var(--sp-3);
+  flex: 1;
+  transition: box-shadow .2s;
+}
+.tl-content:hover { box-shadow: var(--shadow-sm); }
+.tl-content.tlc-rash { background: var(--c-rash-tint); border-color: #C4A8D8; }
+.tl-title { font-weight: 700; font-size: 12px; margin-bottom: 4px; }
+.tl-text  { font-size: 12px; color: var(--c-text-2); line-height: 1.5; }
+
+/* ── LIFESTYLE GRID ─────────────────────────────────── */
+.lifestyle-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+}
+.lc {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  padding: var(--sp-4);
+  transition: box-shadow .2s;
+}
+.lc:hover { box-shadow: var(--shadow-sm); }
+.lc-icon  { font-size: 20px; margin-bottom: var(--sp-2); display: block; }
+.lc-title { font-weight: 700; font-size: 12px; margin-bottom: 5px; }
+.lc-body  { font-size: 11px; color: var(--c-text-2); line-height: 1.5; }
+
+/* ── ROUTINE SECTION HEADER ─────────────────────────── */
+.routine-hdr {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+.routine-icon { font-size: 24px; }
+.routine-label {
+  font-family: var(--font-serif);
+  font-size: 19px;
+}
+.routine-sub { font-size: 11px; color: var(--c-text-3); }
+
+/* ── FOOTER ─────────────────────────────────────────── */
+.doc-footer {
+  text-align: center;
+  padding: var(--sp-12) var(--sp-10);
+  background: var(--c-sage);
+  color: rgba(255,255,255,.45);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+.doc-footer strong {
+  color: rgba(255,255,255,.85);
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  margin-bottom: var(--sp-2);
+  font-weight: normal;
+  font-style: italic;
+}
+
+/* ── RESPONSIVE ─────────────────────────────────────── */
+@media (max-width: 600px) {
+  .page { padding: var(--sp-6) var(--sp-4); }
+  .cheat-grid        { grid-template-columns: 1fr; gap: var(--sp-5); }
+  .summary-grid      { grid-template-columns: 1fr; }
+  .phase-grid        { grid-template-columns: 1fr; }
+  .supp-row          { grid-template-columns: 1fr; }
+  .lifestyle-grid    { grid-template-columns: 1fr; }
+  .body-grid         { grid-template-columns: repeat(3, 1fr); }
+  .cover h1          { font-size: 44px; }
+  .cover-meta        { gap: var(--sp-6); }
+  .tl-left           { width: 60px; }
+  .tl-period         { font-size: 9px; padding: 3px 6px; }
+}
+@media (max-width: 380px) {
+  .body-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 900px) {
+  .page { padding: var(--sp-12) var(--sp-16); }
+}
+
+/* ── PRINT ───────────────────────────────────────────── */
+/* ══════════════════════════════════════════════════════
+   ⚡ OVERDRIVE — SCROLL PROGRESS + SPRING PHYSICS + REVEALS
+   ══════════════════════════════════════════════════════ */
+
+/* @property for animatable cover gradient stops */
+@property --grad-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 135deg;
+}
+@property --grad-stop1 {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 30%;
+}
+@property --grad-stop2 {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 70%;
+}
+
+/* Scroll progress bar — pure CSS where supported */
+.progress-bar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 3px;
+  background: var(--c-sage-light);
+  width: 0%;
+  z-index: var(--z-sticky);
+  transition: width 0.1s linear;
+  border-radius: 0 2px 2px 0;
+  will-change: width;
+}
+
+/* Sticky quick-nav pill */
+.quick-nav {
+  position: fixed;
+  bottom: 24px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: var(--z-floating);
+  pointer-events: none;
+}
+.quick-nav-btn {
+  pointer-events: all;
+  background: var(--c-sage);
+  color: white;
+  border: none;
+  border-radius: 24px;
+  padding: 12px 18px;      /* was 10px 16px — now ~44px height */
+  min-height: 44px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(var(--c-sage-rgb),.35);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0;
+  transform: translateX(60px);
+  transition: opacity .3s ease, transform .3s cubic-bezier(.34,1.56,.64,1), background .2s;
+  white-space: nowrap;
+}
+.quick-nav-btn.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+.quick-nav-btn:hover {
+  background: var(--c-sage-dark, #3A5E47);
+  transform: translateX(0) translateY(-2px);
+  box-shadow: 0 6px 20px rgba(var(--c-sage-rgb),.4);
+}
+.quick-nav-btn:active {
+  transform: translateX(0) translateY(1px);
+  box-shadow: 0 2px 8px rgba(var(--c-sage-rgb),.3);
+}
+
+/* Quick-nav toggle button — hidden on desktop, becomes a FAB on mobile.
+   When tapped, the nav.open class reveals the full button list above it. */
+.quick-nav-toggle {
+  display: none;
+  pointer-events: all;
+  background: var(--c-text);
+  color: var(--c-bg);
+  border: none;
+  border-radius: 50%;
+  width: 52px;
+  height: 52px;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0,0,0,.18);
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  align-self: flex-end;
+  opacity: 0;
+  transform: translateX(60px);
+  transition:
+    opacity .3s ease,
+    transform .3s cubic-bezier(.34,1.56,.64,1),
+    background 240ms ease;
+  z-index: 1;
+}
+.quick-nav-toggle.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+.quick-nav-toggle:hover { background: var(--c-sage); }
+.quick-nav-toggle:active { transform: translateX(0) scale(.94); }
+/* Hamburger / close glyph rendered with three lines for a smooth morph */
+.quick-nav-toggle-icon,
+.quick-nav-toggle-icon::before,
+.quick-nav-toggle-icon::after {
+  display: block;
+  width: 18px;
+  height: 2px;
+  background: currentColor;
+  border-radius: 999px;
+  transition: transform 320ms cubic-bezier(.34,1.4,.64,1), opacity 200ms ease, top 240ms ease;
+  position: relative;
+}
+.quick-nav-toggle-icon::before,
+.quick-nav-toggle-icon::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -6px;
+}
+.quick-nav-toggle-icon::after { top: 6px; }
+/* Open state — morphs the three lines into an X */
+.quick-nav.open .quick-nav-toggle { background: var(--c-sage); }
+.quick-nav.open .quick-nav-toggle-icon { background: transparent; }
+.quick-nav.open .quick-nav-toggle-icon::before { top: 0; transform: rotate(45deg); }
+.quick-nav.open .quick-nav-toggle-icon::after  { top: 0; transform: rotate(-45deg); }
+
+/* Spring-physics hover — cubic-bezier overshoot for satisfying snap */
+.product-card,
+.tl-content,
+.phase-card,
+.lc,
+.bv-card,
+.supp-card,
+.summary-card {
+  transition:
+    box-shadow .25s cubic-bezier(.22,1,.36,1),
+    transform  .25s cubic-bezier(.34,1.56,.64,1),
+    border-color .2s ease;
+}
+.product-card:hover,
+.tl-content:hover,
+.lc:hover,
+.bv-card:hover,
+.summary-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0,0,0,.1), 0 2px 6px rgba(0,0,0,.06);
+}
+.phase-card:hover {
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: 0 6px 20px rgba(0,0,0,.09);
+}
+
+/* Step number delight: scale + warm color on hover */
+.step:hover .step-n {
+  transform: scale(1.15) rotate(-5deg);
+  transition: transform .25s cubic-bezier(.34,1.56,.64,1);
+}
+.step-n {
+  transition: transform .2s ease, background .2s ease;
+}
+
+/* Callout icon float on hover */
+.callout:hover .callout-icon {
+  animation: float .6s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes float {
+  0%   { transform: translateY(0); }
+  40%  { transform: translateY(-5px); }
+  100% { transform: translateY(0); }
+}
+
+/* Badge pop on hover */
+.badge {
+  transition: transform .2s cubic-bezier(.34,1.56,.64,1), filter .2s ease;
+  display: inline-block;
+}
+.badge:hover {
+  transform: scale(1.06);
+  filter: brightness(1.08);
+}
+
+/* Tag lift */
+.tag {
+  transition: transform .2s cubic-bezier(.34,1.56,.64,1);
+  display: inline-block;
+}
+.tag:hover {
+  transform: translateY(-1px) scale(1.03);
+}
+
+/* Cover animated gradient pulse via @property */
+@keyframes gradientPulse {
+  0%   { --grad-angle: 135deg; --grad-stop1: 30%; --grad-stop2: 70%; }
+  33%  { --grad-angle: 150deg; --grad-stop1: 25%; --grad-stop2: 75%; }
+  66%  { --grad-angle: 120deg; --grad-stop1: 35%; --grad-stop2: 65%; }
+  100% { --grad-angle: 135deg; --grad-stop1: 30%; --grad-stop2: 70%; }
+}
+.cover {
+  animation: gradientPulse 12s ease infinite;
+  background: linear-gradient(
+    var(--grad-angle),
+    oklch(38% .09 155) var(--grad-stop1),
+    oklch(44% .11 150) var(--grad-stop2)
+  );
+}
+
+/* Cheatsheet step numbers: satisfying hover */
+.cheat-num {
+  transition: transform .2s cubic-bezier(.34,1.56,.64,1), background .2s;
+}
+.cheat-step:hover .cheat-num {
+  transform: scale(1.2) rotate(-8deg);
+  background: rgba(255,255,255,.28);
+}
+.cheat-step:hover .cheat-num.hi {
+  background: var(--c-sage-light);
+}
+
+/* Timeline line pulse animation */
+@keyframes lineGrow {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+.tl-line {
+  transform-origin: top;
+  animation: lineGrow .6s cubic-bezier(.22,1,.36,1) both;
+}
+
+/* Quick-nav scroll @supports progressive enhancement */
+@supports (animation-timeline: scroll()) {
+  .progress-bar {
+    animation: progressGrow linear;
+    animation-timeline: scroll();
+    width: 100%;
+    transform-origin: left;
+    transform: scaleX(0);
+    background: linear-gradient(90deg, var(--c-sage) 0%, var(--c-sage-light) 100%);
+  }
+  @keyframes progressGrow {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+  }
+}
+
+/* Focus-visible — accessibility */
+:focus-visible {
+  outline: 2px solid var(--c-sage);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.quick-nav-btn:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+
+/* ── Reduced motion — all overdrive effects off */
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .cover,
+  .progress-bar,
+  .badge,
+  .tag,
+  .cheat-num,
+  .step-n,
+  .step,
+  .product-card,
+  .tl-content,
+  .phase-card,
+  .lc,
+  .bv-card,
+  .supp-card,
+  .summary-card,
+  .quick-nav-btn {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+  .reveal { opacity: 1; }
+  .cover { background: var(--c-sage); }
+}
+
+/* ── Pause cover animation when off-screen ─────────── */
+.cover { animation-play-state: running; }
+.cover.paused { animation-play-state: paused; }
+
+/* ── 3D card tilt perspective ───────────────────────── */
+.product-list {
+  perspective: 800px;
+}
+
+/* ── Reveal stagger children base state ────────────── */
+.reveal-stagger > * {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity  .5s cubic-bezier(.22,1,.36,1),
+    transform .5s cubic-bezier(.22,1,.36,1);
+}
+.reveal-stagger.in-view > *:nth-child(1)  { opacity:1; transform:none; transition-delay:.00s; }
+.reveal-stagger.in-view > *:nth-child(2)  { opacity:1; transform:none; transition-delay:.05s; }
+.reveal-stagger.in-view > *:nth-child(3)  { opacity:1; transform:none; transition-delay:.10s; }
+.reveal-stagger.in-view > *:nth-child(4)  { opacity:1; transform:none; transition-delay:.15s; }
+.reveal-stagger.in-view > *:nth-child(5)  { opacity:1; transform:none; transition-delay:.20s; }
+.reveal-stagger.in-view > *:nth-child(6)  { opacity:1; transform:none; transition-delay:.25s; }
+.reveal-stagger.in-view > *:nth-child(7)  { opacity:1; transform:none; transition-delay:.30s; }
+.reveal-stagger.in-view > *:nth-child(8)  { opacity:1; transform:none; transition-delay:.35s; }
+.reveal-stagger.in-view > *:nth-child(n+9){ opacity:1; transform:none; transition-delay:.40s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-stagger > * { opacity:1; transform:none; transition:none; }
+}
+.footer-egg {
+  cursor: pointer;
+  display: inline-block;
+  user-select: none;
+  transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+}
+.footer-egg:hover {
+  transform: scale(1.04);
+  color: var(--c-sage-light) !important;
+}
+.footer-tip {
+  display: none;
+  font-size: 11px;
+  color: rgba(255,255,255,.5);
+  margin-top: var(--sp-3);
+  font-style: italic;
+  letter-spacing: .5px;
+  animation: fadeInUp .4s ease both;
+}
+.footer-tip.show { display: block; }
+
+/* ── DELIGHT — Confetti keyframes ─────────────────── */
+@keyframes confettiFall {
+  0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(80px) rotate(720deg); opacity: 0; }
+}
+.confetti-piece {
+  position: fixed;
+  width: 8px; height: 8px;
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: var(--z-confetti);
+  animation: confettiFall .8s cubic-bezier(.22,1,.36,1) forwards;
+}
+
+/* ── SHOPPING LIST — Lista de Compras ───────────── */
+.shop-intro {
+  background: var(--c-sage-tint);
+  border: 1px solid var(--c-sage-light);
+  border-radius: var(--r-lg);
+  padding: var(--sp-5) var(--sp-6);
+  margin-bottom: var(--sp-6);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--sp-4);
+  align-items: center;
+}
+.shop-intro-text {
+  font-size: 13px;
+  color: var(--c-text-2);
+  line-height: 1.55;
+}
+.shop-intro-text strong { color: var(--c-text); }
+.shop-stats {
+  display: flex;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+.shop-stat {
+  text-align: center;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  min-width: 70px;
+}
+.shop-stat-num {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  color: var(--c-sage);
+  line-height: 1;
+  display: block;
+  margin-bottom: 2px;
+}
+.shop-stat-num.warn { color: var(--c-terra); }
+.shop-stat-label {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--c-text-3);
+}
+
+.shop-cat {
+  margin-bottom: var(--sp-8);
+}
+/* Category-aware shopping list headers — each category establishes its own
+   accent (--cat-color / --cat-tint) used for the title text and a subtle
+   tinted strip on the header. Items below stay neutral so the wash stays
+   the wayfinding signal, not a chrome that competes with the data. */
+.shop-cat {
+  --cat-color: var(--c-text);
+  --cat-tint:  var(--c-bg);
+}
+.shop-cat[data-cat="facial"]   { --cat-color: var(--c-blue);  --cat-tint: var(--c-blue-tint); }
+.shop-cat[data-cat="cuerpo"]   { --cat-color: var(--c-teal);  --cat-tint: var(--c-teal-tint); }
+.shop-cat[data-cat="cabello"]  { --cat-color: var(--c-rash);  --cat-tint: var(--c-rash-tint); }
+.shop-cat[data-cat="afeitado"] { --cat-color: var(--c-gold);  --cat-tint: var(--c-gold-tint); }
+.shop-cat[data-cat="botiquin"] { --cat-color: var(--c-red);   --cat-tint: var(--c-red-tint); }
+
+.shop-cat-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  margin: 0 calc(var(--sp-3) * -1) var(--sp-4);
+  background: var(--cat-tint);
+  border-radius: var(--r-sm);
+  border-bottom: none;
+}
+.shop-cat-title {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  color: var(--cat-color);
+}
+.shop-cat-title .icon { margin-right: 6px; }
+.shop-cat-meta {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: color-mix(in oklch, var(--cat-color) 65%, var(--c-text-3));
+}
+
+.shop-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.shop-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--sp-3);
+  align-items: flex-start;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  transition: background .2s ease, border-color .2s ease, opacity .2s ease;
+  cursor: pointer;
+}
+.shop-item:hover {
+  border-color: var(--c-sage-light);
+  background: var(--c-sage-tint);
+}
+.shop-item.checked {
+  background: var(--c-sage-tint);
+  border-color: var(--c-sage-light);
+}
+.shop-item.checked .shop-name {
+  color: var(--c-text-2);
+}
+
+/* Tactile checkbox — spring-physics pop on toggle, SVG checkmark with stroke draw */
+.shop-check {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--c-border);
+  border-radius: 6px;
+  background: var(--c-bg);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+  position: relative;
+  transform-origin: center;
+  /* Spring-ish pop curve for hover/checked transitions */
+  transition:
+    background 280ms cubic-bezier(.34,1.56,.64,1),
+    border-color 280ms cubic-bezier(.34,1.56,.64,1),
+    transform 360ms cubic-bezier(.34,1.56,.64,1);
+}
+.shop-check:hover {
+  border-color: var(--c-sage);
+  transform: scale(1.08);
+}
+.shop-check:active { transform: scale(.92); }
+.shop-check:checked {
+  background: var(--c-sage);
+  border-color: var(--c-sage);
+  animation: spring-pop 480ms cubic-bezier(.34,1.56,.64,1);
+}
+.shop-check:checked::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: none;
+  /* SVG checkmark via mask, animated via clip-path stroke draw */
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path d='M2.5 6.4 L5 9 L9.5 3.5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / contain no-repeat;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'><path d='M2.5 6.4 L5 9 L9.5 3.5' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>") center / contain no-repeat;
+  background: white;
+  animation: check-draw 380ms cubic-bezier(.65,0,.35,1) both;
+}
+@keyframes spring-pop {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.18); }
+  60%  { transform: scale(.94); }
+  82%  { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+@keyframes check-draw {
+  0%   { clip-path: inset(0 100% 0 0); opacity: 0; }
+  20%  { opacity: 1; }
+  100% { clip-path: inset(0 0 0 0); opacity: 1; }
+}
+/* Subtle radial echo on toggle on the parent card */
+.shop-item.just-toggled {
+  animation: card-ping 520ms cubic-bezier(.22,1,.36,1);
+}
+@keyframes card-ping {
+  0%   { box-shadow: 0 0 0 0 rgba(var(--c-sage-rgb), .32); }
+  100% { box-shadow: 0 0 0 12px rgba(var(--c-sage-rgb), 0); }
+}
+
+.shop-content { min-width: 0; }
+.shop-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--c-text);
+  line-height: 1.35;
+  margin-bottom: 2px;
+}
+.shop-desc {
+  font-size: 11px;
+  color: var(--c-text-3);
+  line-height: 1.5;
+}
+.shop-desc strong { color: var(--c-text-2); font-weight: 600; }
+
+.shop-tag {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.shop-tag.priority { background: var(--c-red-tint); color: var(--c-red); border: 1px solid #E8B0B0; }
+.shop-tag.recommended { background: var(--c-blue-tint); color: var(--c-blue); border: 1px solid #B0CCE0; }
+.shop-tag.optional { background: var(--c-gold-tint); color: var(--c-gold); border: 1px solid #D9C080; }
+.shop-tag.replace { background: var(--c-rash-tint); color: var(--c-rash); border: 1px solid #C4A8D8; }
+.shop-tag.essential { background: var(--c-sage-tint); color: var(--c-sage); border: 1px solid var(--c-sage-light); }
+
+/* Product reference inline — symmetric affordance:
+   owned   = subtle sage dotted underline (positive signal)
+   missing = bold terra dashed underline + warning glyph
+   The base state inherits its `color` from the parent so prod-refs render
+   correctly inside both light surfaces and dark drenched panels (cheatsheet).
+   Only the missing state forces a color shift to terra. */
+@property --pr-warn {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+.prod-ref {
+  --pr-warn: 0;
+  position: relative;
+  /* No color override here — inherit from parent so dark panels stay legible */
+  font-weight: calc(400 + var(--pr-warn) * 300);
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  /* Owned: sage at ~38% opacity. Missing: full terra. Tweens via color-mix. */
+  text-decoration-color: color-mix(in oklch, var(--c-sage) calc((1 - var(--pr-warn)) * 38%), var(--c-terra));
+  text-decoration-thickness: calc(1px + var(--pr-warn) * 1px);
+  text-underline-offset: 3px;
+  text-decoration-skip-ink: auto;
+  transition:
+    --pr-warn 480ms cubic-bezier(.22,1,.36,1),
+    color 480ms cubic-bezier(.22,1,.36,1);
+}
+.prod-ref.missing {
+  --pr-warn: 1;
+  color: var(--c-terra);
+  /* Style swap is instant; the color/thickness/offset tween masks it visually */
+  text-decoration-style: dashed;
+}
+.prod-ref.missing::after {
+  content: ' ⚠';
+  font-weight: 700;
+  color: var(--c-terra);
+  display: inline-block;
+  animation: warn-fade-in 420ms cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes warn-fade-in {
+  from { opacity: 0; transform: translateY(-2px) scale(.6); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Floating warning banner — uses @starting-style for graceful entry/exit, no border-stripe */
+.missing-banner {
+  display: none;
+  background: var(--c-gold-tint);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-sm);
+  font-size: 12px;
+  color: var(--c-text-2);
+  margin-bottom: var(--sp-5);
+  opacity: 0;
+  transform: translateY(-10px);
+  transition:
+    opacity 420ms cubic-bezier(.22,1,.36,1),
+    transform 420ms cubic-bezier(.22,1,.36,1),
+    display 420ms allow-discrete;
+}
+.missing-banner.show {
+  display: block;
+  opacity: 1;
+  transform: translateY(0);
+}
+@starting-style {
+  .missing-banner.show {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+.missing-banner strong { color: var(--c-gold); }
+
+/* Reset button */
+.shop-reset {
+  background: transparent;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-sm);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--c-text-3);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 6px 12px;
+  transition: all .15s ease;
+}
+.shop-reset:hover {
+  border-color: var(--c-terra);
+  color: var(--c-terra);
+}
+
+@media (max-width: 640px) {
+  .shop-intro { grid-template-columns: 1fr; }
+  .shop-stats { justify-content: flex-start; }
+  .shop-item { grid-template-columns: auto 1fr; }
+  .shop-tag { grid-column: 2; margin-left: 0; }
+
+  /* ── Quick-nav: collapse to a FAB + pull-up panel on mobile ── */
+  .quick-nav { gap: 10px; right: 16px; bottom: 16px; }
+  .quick-nav-toggle { display: flex; }
+  /* Hide all the section buttons by default; reveal via .open */
+  .quick-nav .quick-nav-btn {
+    display: flex;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(8px) scale(.92);
+    visibility: hidden;
+    transition:
+      opacity 240ms cubic-bezier(.22,1,.36,1),
+      transform 320ms cubic-bezier(.34,1.4,.64,1),
+      visibility 0s linear 240ms;
+  }
+  .quick-nav.open .quick-nav-btn {
+    pointer-events: all;
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    visibility: visible;
+    transition:
+      opacity 280ms cubic-bezier(.22,1,.36,1),
+      transform 360ms cubic-bezier(.34,1.4,.64,1),
+      visibility 0s linear 0s;
+  }
+  /* Stagger the buttons so they cascade in instead of all at once */
+  .quick-nav.open .quick-nav-btn:nth-last-child(1) { transition-delay: 60ms, 60ms, 0s; }
+  .quick-nav.open .quick-nav-btn:nth-last-child(2) { transition-delay: 50ms, 50ms, 0s; }
+  .quick-nav.open .quick-nav-btn:nth-last-child(3) { transition-delay: 40ms, 40ms, 0s; }
+  .quick-nav.open .quick-nav-btn:nth-last-child(4) { transition-delay: 30ms, 30ms, 0s; }
+  .quick-nav.open .quick-nav-btn:nth-last-child(5) { transition-delay: 20ms, 20ms, 0s; }
+  .quick-nav.open .quick-nav-btn:nth-last-child(6) { transition-delay: 10ms, 10ms, 0s; }
+  .quick-nav.open .quick-nav-btn:nth-last-child(7) { transition-delay: 0s, 0s, 0s; }
+  /* Visual continuity — smaller pill, less noise */
+  .quick-nav .quick-nav-btn {
+    font-size: 11px;
+    padding: 10px 14px;
+    min-height: 40px;
+  }
+  /* Subtle backdrop behind expanded nav so content beneath dims slightly */
+  .quick-nav-backdrop {
+    position: fixed;
+    inset: 0;
+    background: color-mix(in oklch, var(--c-bg) 70%, var(--c-text));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 240ms ease;
+    z-index: var(--z-overlay);
+  }
+  .quick-nav-backdrop.show {
+    opacity: .55;
+    pointer-events: all;
+  }
+
+  /* ── Routine header: stack the start button below on narrow screens ── */
+  .routine-hdr {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .start-routine-btn {
+    margin-left: 0;
+    margin-top: var(--sp-3);
+    flex-basis: 100%;
+    justify-content: center;
+  }
+
+  /* ── Phase tracker: stack vertically so date input + clear + computed all breathe ── */
+  .phase-tracker {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sp-2);
+  }
+  .phase-tracker input[type="date"] {
+    width: 100%;
+    padding: 9px 12px;
+    font-size: 14px;
+  }
+  .phase-tracker-clear {
+    align-self: flex-start;
+    padding: 10px 16px;
+    background: var(--c-bg);
+    border: 1px solid var(--c-border);
+    border-radius: 999px;
+    text-decoration: none;
+    min-height: 44px;
+  }
+  .phase-tracker .computed {
+    margin-left: 0;
+    width: 100%;
+    padding-top: var(--sp-2);
+    border-top: 1px dashed var(--c-border);
+  }
+}
+
+/* ════════════════════════════════════════════════════════
+   ⚡ OVERDRIVE — Tactile inventory + Daily ritual layer
+   ════════════════════════════════════════════════════════ */
+
+/* Time-aware nav glow — the AM or PM nav button radiates a soft halo
+   based on the current hour. Pulses gently. */
+.quick-nav-btn.now {
+  position: relative;
+  box-shadow: 0 0 0 0 rgba(var(--c-sage-rgb), .45);
+  animation: nav-pulse 3.4s cubic-bezier(.4,0,.6,1) infinite;
+}
+.quick-nav-btn.now::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 1.5px solid var(--c-sage);
+  pointer-events: none;
+  animation: nav-ring 3.4s cubic-bezier(.4,0,.6,1) infinite;
+}
+@keyframes nav-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(var(--c-sage-rgb), .35); }
+  50%      { box-shadow: 0 0 18px 4px rgba(var(--c-sage-rgb), .22); }
+}
+@keyframes nav-ring {
+  0%, 100% { opacity: .6; transform: scale(1); }
+  50%      { opacity: .9; transform: scale(1.04); }
+}
+
+/* "Iniciar rutina" button — sits in the routine header, opens the walkthrough */
+.start-routine-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  background: var(--c-text);
+  color: var(--c-bg);
+  border: none;
+  padding: 9px 18px 9px 14px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .3px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: transform 280ms cubic-bezier(.34,1.56,.64,1), background 240ms ease;
+}
+.start-routine-btn::before {
+  content: '';
+  width: 0;
+  height: 0;
+  border-left: 6px solid var(--c-bg);
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  transition: transform 280ms cubic-bezier(.34,1.56,.64,1);
+}
+.start-routine-btn:hover {
+  background: var(--c-sage);
+  transform: translateY(-1px);
+}
+.start-routine-btn:hover::before { transform: translateX(2px); }
+.start-routine-btn:active { transform: scale(.96); }
+/* Time-aware glow — when the current hour matches the routine, the CTA
+   gently breathes a sage halo. Same rhythm and easing as the quick-nav .now,
+   so the two cohere as one signal: "this is what's up right now."
+   Uses box-shadow only — pseudo-element rings would be clipped by the
+   button's own overflow:hidden. */
+.start-routine-btn.now {
+  animation: start-btn-pulse 3.4s cubic-bezier(.4,0,.6,1) infinite;
+}
+@keyframes start-btn-pulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 1.5px rgba(var(--c-sage-rgb), .55),
+      0 0 0 0 rgba(var(--c-sage-rgb), .30);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px rgba(var(--c-sage-rgb), .85),
+      0 0 22px 5px rgba(var(--c-sage-rgb), .25);
+  }
+}
+.routine-hdr { display: flex; align-items: center; }
+
+/* Epiduo phase tracker — interactive date setter and dynamic phase highlight */
+.phase-tracker {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-5);
+  font-size: 12px;
+  color: var(--c-text-2);
+}
+.phase-tracker-label {
+  font-weight: 600;
+  color: var(--c-text);
+  letter-spacing: .2px;
+}
+.phase-tracker input[type="date"] {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  padding: 5px 10px;
+  border: 1px solid var(--c-border);
+  border-radius: 6px;
+  background: var(--c-bg);
+  color: var(--c-text);
+  cursor: pointer;
+  transition: border-color .2s;
+}
+.phase-tracker input[type="date"]:hover { border-color: var(--c-sage); }
+.phase-tracker input[type="date"]:focus-visible {
+  border-color: var(--c-sage);
+  outline: 2px solid var(--c-sage);
+  outline-offset: 3px;
+}
+.phase-tracker .computed {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--c-text-3);
+}
+.phase-tracker .computed strong {
+  color: var(--c-sage);
+  font-weight: 700;
+}
+.phase-tracker-clear {
+  background: none;
+  border: none;
+  color: var(--c-text-3);
+  font-size: 11px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.phase-tracker-clear:hover { color: var(--c-terra); }
+
+/* Phase card — JS marks the current one based on weeks elapsed */
+.phase-card { transition: opacity 380ms ease, border-color 380ms ease, background 380ms ease, transform 380ms cubic-bezier(.22,1,.36,1); }
+.phase-card.is-past {
+  opacity: .42;
+  border-style: dashed;
+}
+.phase-card.is-current {
+  border-color: var(--c-sage) !important;
+  background: var(--c-sage-tint) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(var(--c-sage-rgb), .14);
+}
+.phase-card.is-current .phase-badge {
+  background: var(--c-sage) !important;
+  color: white !important;
+}
+.phase-card.is-future { opacity: .72; }
+
+/* ── WALKTHROUGH overlay — fullscreen step-by-step routine guide
+   Themes via --walk-accent / --walk-accent-tint that change per routine:
+     theme-am          = gold-amber (morning light)
+     theme-pm-epiduo   = sage (focused work)
+     theme-pm-descanso = rash purple (rest, lavender) ── */
+.walkthrough {
+  --walk-accent: var(--c-sage);
+  --walk-accent-tint: var(--c-sage-tint);
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  background: color-mix(in oklch, var(--c-bg) 92%, var(--c-text));
+  backdrop-filter: blur(2px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-6);
+  opacity: 0;
+  transition: opacity 320ms cubic-bezier(.22,1,.36,1), display 320ms allow-discrete;
+}
+.walkthrough.theme-am          { --walk-accent: var(--c-gold); --walk-accent-tint: var(--c-gold-tint); }
+.walkthrough.theme-pm-epiduo   { --walk-accent: var(--c-sage); --walk-accent-tint: var(--c-sage-tint); }
+.walkthrough.theme-pm-descanso { --walk-accent: var(--c-rash); --walk-accent-tint: var(--c-rash-tint); }
+.walkthrough.open {
+  display: flex;
+  opacity: 1;
+}
+@starting-style {
+  .walkthrough.open { opacity: 0; }
+}
+.walkthrough-shell {
+  width: 100%;
+  max-width: 560px;
+  /* Atmospheric top wash — radial bloom of the routine accent at low opacity */
+  background:
+    radial-gradient(ellipse 720px 240px at 50% -40px, var(--walk-accent-tint), transparent 70%),
+    var(--c-surface);
+  border-radius: var(--r-xl);
+  padding: var(--sp-8);
+  position: relative;
+  box-shadow: 0 24px 80px rgba(0,0,0,.18), 0 8px 24px rgba(0,0,0,.08);
+  transform: scale(.94) translateY(20px);
+  transition:
+    transform 480ms cubic-bezier(.34,1.4,.64,1),
+    background 600ms cubic-bezier(.22,1,.36,1);
+}
+.walkthrough.open .walkthrough-shell { transform: scale(1) translateY(0); }
+.walkthrough-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: var(--c-bg);
+  border: 1px solid var(--c-border);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--c-text-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  padding: 0 0 1px 0;
+  transition: all 240ms cubic-bezier(.34,1.4,.64,1);
+}
+.walkthrough-close:hover {
+  background: var(--c-text);
+  border-color: var(--c-text);
+  color: var(--c-bg);
+  transform: rotate(90deg);
+}
+
+.walkthrough-meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--c-text-3);
+  font-weight: 600;
+  margin-bottom: var(--sp-3);
+}
+.walkthrough-meta-icon { font-size: 18px; }
+.walkthrough-step-counter { margin-left: auto; }
+.walkthrough-step-counter strong { color: var(--c-text); font-size: 13px; }
+
+.walkthrough-bar {
+  height: 3px;
+  background: var(--c-border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: var(--sp-6);
+}
+.walkthrough-bar-fill {
+  height: 100%;
+  background: var(--walk-accent);
+  width: 0%;
+  border-radius: inherit;
+  transition: width 460ms cubic-bezier(.22,1,.36,1), background 600ms cubic-bezier(.22,1,.36,1);
+}
+
+.walkthrough-step {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.walkthrough-step-name {
+  font-family: var(--font-serif);
+  font-size: 32px;
+  line-height: 1.15;
+  color: var(--c-text);
+  margin-bottom: var(--sp-3);
+  /* Each step name fades + slides on transition */
+  animation: step-enter 520ms cubic-bezier(.22,1,.36,1) both;
+}
+.walkthrough-step-desc {
+  font-size: 14px;
+  color: var(--c-text-2);
+  line-height: 1.6;
+  margin-bottom: var(--sp-5);
+  animation: step-enter 520ms cubic-bezier(.22,1,.36,1) both;
+  animation-delay: 60ms;
+}
+@keyframes step-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Circular timer — SVG ring that empties as time elapses */
+.walkthrough-timer {
+  display: none;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-5);
+}
+.walkthrough-timer.active { display: flex; }
+.timer-ring {
+  width: 64px;
+  height: 64px;
+  position: relative;
+  flex-shrink: 0;
+}
+.timer-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.timer-ring circle {
+  fill: none;
+  stroke-width: 4;
+}
+.timer-ring .track { stroke: var(--c-border); }
+.timer-ring .fill {
+  stroke: var(--walk-accent);
+  stroke-linecap: round;
+  stroke-dasharray: 175.93;
+  stroke-dashoffset: 0;
+  transition:
+    stroke-dashoffset 1s linear,
+    stroke 600ms cubic-bezier(.22,1,.36,1);
+}
+.timer-ring.warn .fill { stroke: var(--c-gold); }
+.timer-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--c-text);
+  letter-spacing: .5px;
+}
+.timer-label {
+  font-size: 12px;
+  color: var(--c-text-3);
+  line-height: 1.5;
+}
+.timer-label strong { color: var(--c-text); }
+
+.walkthrough-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: var(--sp-4);
+}
+.walkthrough-tag.active { background: var(--walk-accent-tint); color: var(--walk-accent); transition: background 400ms ease, color 400ms ease; }
+.walkthrough-tag.wait { background: var(--c-gold-tint); color: var(--c-gold); }
+.walkthrough-tag.instant { background: var(--c-bg); color: var(--c-text-3); }
+
+.walkthrough-controls {
+  display: flex;
+  gap: var(--sp-3);
+  margin-top: var(--sp-6);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--c-border);
+}
+.walk-btn {
+  flex: 1;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .3px;
+  padding: 12px 18px;
+  min-height: 44px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--c-border);
+  background: var(--c-surface);
+  color: var(--c-text-2);
+  cursor: pointer;
+  transition: all 240ms cubic-bezier(.22,1,.36,1);
+}
+.walk-btn:hover {
+  border-color: var(--c-text-2);
+  color: var(--c-text);
+}
+.walk-btn:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+.walk-btn.primary {
+  background: var(--c-text);
+  color: var(--c-bg);
+  border-color: var(--c-text);
+}
+.walk-btn.primary:hover { background: var(--walk-accent); border-color: var(--walk-accent); }
+.walk-btn.primary:disabled { background: var(--c-text-3); border-color: var(--c-text-3); }
+
+/* Wait → Ready signal:
+   While the timer is running on a wait-blocking step, the disabled
+   "Siguiente" button breathes gently — communicating "still waiting".
+   When the timer hits zero, a one-shot ring expands and a small scale
+   punch fires, then the button becomes enabled — communicating "go".
+   Both motions stay on transform + opacity so they never trigger layout. */
+.walk-btn.primary.waiting {
+  animation: walk-btn-breathe 2.4s ease-in-out infinite;
+}
+@keyframes walk-btn-breathe {
+  0%, 100% { opacity: .42; }
+  50%      { opacity: .58; }
+}
+.walk-btn.primary.ready-pulse {
+  animation: walk-btn-ready-scale 480ms cubic-bezier(.22,1,.36,1) both;
+  position: relative;
+}
+.walk-btn.primary.ready-pulse::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 2px solid var(--walk-accent);
+  opacity: 0;
+  pointer-events: none;
+  animation: walk-btn-ready-ring 480ms cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes walk-btn-ready-scale {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+@keyframes walk-btn-ready-ring {
+  0%   { opacity: 0;   transform: scale(1); }
+  35%  { opacity: .65; transform: scale(1); }
+  100% { opacity: 0;   transform: scale(1.08); }
+}
+
+/* PM mode picker — Epiduo or Descanso */
+.pm-mode-pick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-5);
+}
+.pm-mode-btn {
+  text-align: left;
+  padding: var(--sp-4);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-md);
+  background: var(--c-surface);
+  cursor: pointer;
+  transition: all 240ms cubic-bezier(.34,1.4,.64,1);
+  font-family: var(--font-sans);
+}
+.pm-mode-btn:hover {
+  border-color: var(--c-sage);
+  background: var(--c-sage-tint);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(var(--c-sage-rgb), .12);
+}
+.pm-mode-btn-emoji { font-size: 22px; display: block; margin-bottom: 6px; line-height: 1; }
+.pm-mode-btn-name {
+  display: block;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--c-text);
+  margin-bottom: 2px;
+}
+.pm-mode-btn-sub {
+  display: block;
+  font-size: 11px;
+  color: var(--c-text-3);
+}
+
+/* Final celebration screen */
+.walkthrough-done {
+  text-align: center;
+  padding: var(--sp-6) 0;
+  animation: step-enter 520ms cubic-bezier(.22,1,.36,1) both;
+}
+.walkthrough-done-mark {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto var(--sp-4);
+  border-radius: 50%;
+  background: var(--walk-accent);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  animation: spring-pop 720ms cubic-bezier(.34,1.56,.64,1) both;
+  animation-delay: 120ms;
+}
+.walkthrough-done-title {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  color: var(--c-text);
+  margin-bottom: var(--sp-2);
+}
+.walkthrough-done-sub {
+  font-size: 13px;
+  color: var(--c-text-3);
+}
+
+/* Mobile shell adjustments */
+@media (max-width: 640px) {
+  .walkthrough-shell { padding: var(--sp-6); }
+  .walkthrough-step-name { font-size: 24px; }
+  .walkthrough-step { min-height: 180px; }
+  .start-routine-btn { font-size: 11px; padding: 8px 14px 8px 12px; }
+  .pm-mode-pick { grid-template-columns: 1fr; }
+  .phase-tracker .computed { margin-left: 0; width: 100%; padding-top: 4px; border-top: 1px dashed var(--c-border); }
+}
+
+/* Stat counters tween via JS but the TENGO/FALTA labels below also pulse on change */
+.shop-stat.flash .shop-stat-num {
+  animation: stat-flash 540ms cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes stat-flash {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.18); color: var(--c-sage); }
+  100% { transform: scale(1); }
+}
+.shop-stat.flash .shop-stat-num.warn {
+  animation-name: stat-flash-warn;
+}
+@keyframes stat-flash-warn {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.18); color: var(--c-terra); }
+  100% { transform: scale(1); }
+}
+
+/* When reduced-motion is preferred, kill all the spring/scale shenanigans */
+@media (prefers-reduced-motion: reduce) {
+  .shop-check, .shop-check:checked, .start-routine-btn, .walkthrough-shell,
+  .walkthrough-step-name, .walkthrough-step-desc, .walkthrough-done,
+  .walkthrough-done-mark, .quick-nav-btn.now, .quick-nav-btn.now::before,
+  .phase-card, .shop-stat.flash .shop-stat-num, .pm-mode-btn, .missing-banner,
+  .prod-ref.missing::after, .quick-nav-toggle, .quick-nav-toggle-icon,
+  .quick-nav-toggle-icon::before, .quick-nav-toggle-icon::after,
+  .walk-btn.primary.waiting, .walk-btn.primary.ready-pulse,
+  .walk-btn.primary.ready-pulse::after,
+  .start-routine-btn.now {
+    animation: none !important;
+    transition: opacity 200ms ease, color 200ms ease, background 200ms ease !important;
+  }
+  .walkthrough-shell { transform: none; }
+}
+
+/* ════════════════════════════════════════════════════════
+   🖨 PRINT — paper backup of the routine reference
+   Hide all interactive chrome; expand to a clean read-only document.
+   ════════════════════════════════════════════════════════ */
+@media print {
+  /* Force browser to actually print background colors and gradients
+     (default behavior is to skip them to save ink). Critical for the
+     cover, cheatsheet section numbers, banners, etc. */
+  * {
+    -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+  }
+  /* Reset color-heavy backgrounds for ink economy */
+  :root {
+    --c-bg:      white;
+    --c-surface: white;
+  }
+  body { background: white !important; }
+  /* Hide every interactive element — nothing is tappable on paper */
+  .quick-nav,
+  .quick-nav-toggle,
+  .quick-nav-backdrop,
+  .progress-bar,
+  .start-routine-btn,
+  .walkthrough,
+  .shop-reset,
+  .phase-tracker-clear,
+  .footer-egg,
+  .skip-link {
+    display: none !important;
+  }
+  /* Phase tracker: keep the computed result, drop the input UI */
+  .phase-tracker {
+    border: 1px solid #aaa;
+    background: white !important;
+    padding: 8px 12px;
+  }
+  .phase-tracker input[type="date"] { display: none !important; }
+  .phase-tracker-label::after { content: ' (configurable en pantalla)'; font-style: italic; color: #666; }
+
+  /* Cover: keep the tone but reduce ink — no animated gradient */
+  .cover {
+    animation: none !important;
+    background: #1d3a25 !important;
+    color: white !important;
+    page-break-after: always;
+  }
+  .cover::before, .cover::after { display: none !important; }
+  /* Cover-note duplicates the meta; hide on print to avoid overlap */
+  .cover-note { display: none !important; }
+
+  /* Cheatsheet drenched: print as outlined card, not solid sage drench */
+  .cheatsheet {
+    background: white !important;
+    color: #1E1C19 !important;
+    border: 1.5px solid #4A7055 !important;
+    box-shadow: none !important;
+  }
+  .cheatsheet *, .cheat-text, .cheat-text strong, .cheat-col-title, .cheat-title {
+    color: #1E1C19 !important;
+  }
+  .cheat-num { background: #4A7055 !important; color: white !important; }
+  .cheat-num.hi { background: #B8924A !important; }
+
+  /* Page breaks at section starts */
+  .page.page-break { page-break-before: always; }
+
+  /* Show all routine content unbounded — no shadows, no rounded boxes that print awkwardly */
+  .step, .phase-card, .tl-content, .callout, .product-card, .shop-item {
+    box-shadow: none !important;
+    page-break-inside: avoid;
+  }
+
+  /* Shopping list: print only items the user has marked owned (assume current state matches reality) */
+  .shop-item:not(.checked) { opacity: .55; }
+  .shop-check { display: inline-block !important; width: 12px; height: 12px; border: 1px solid #777 !important; }
+  .shop-check:checked::after { content: '✓'; color: #1E1C19; -webkit-mask: none !important; mask: none !important; background: transparent !important; font-size: 10px; }
+
+  /* Prod-refs: kill underlines on print, just bold the missing ones */
+  .prod-ref { text-decoration: none !important; }
+  .prod-ref.missing { color: #B84040 !important; font-weight: 700; }
+  .prod-ref.missing::after { content: ' [FALTA]' !important; font-size: 0.85em; animation: none !important; }
+
+  /* Nav buttons inside doc body should still render (e.g. quick-nav not, but tags yes) */
+  .tag, .badge, .shop-tag { border: 1px solid #ddd; }
+
+  /* Reveal-stagger: don't hide things on print just because JS didn't fire */
+  .reveal-stagger > * { opacity: 1 !important; transform: none !important; }
+
+  /* Footer */
+  .doc-footer {
+    background: white !important;
+    color: #1E1C19 !important;
+    border-top: 1px solid #aaa;
+  }
+
+  /* Generous margins for binding */
+  @page { margin: 18mm 14mm; }
+  body { font-size: 11pt; }
+  h1, h2, h3 { page-break-after: avoid; }
+}
+</style>
+</head>
+<body>
+
+<!-- PORTADA -->
+<div class="cover" role="banner">
+  <div class="cover-badge">Dashboard Personal · Rutinas + Tracking</div>
+  <h1>Mi<br><em>Rutina</em></h1>
+  <p class="cover-subtitle">v24 · PFB · Rutina corporal en 3 variantes (AM, PM Post-Gym, PM Sin Gym) · Mayo 2026</p>
+  <div class="cover-divider"></div>
+  <div class="cover-meta">
+    <div class="cover-meta-row">
+      <div class="cover-meta-item"><span class="label">Tipo de Piel</span><span class="value">Mixta-Grasa</span></div>
+      <div class="cover-meta-item"><span class="label">Clima</span><span class="value">Tropical / Húmedo</span></div>
+      <div class="cover-meta-item"><span class="label">Edad</span><span class="value">30 años · Hombre</span></div>
+    </div>
+    <div class="cover-meta-rule" aria-hidden="true"></div>
+    <div class="cover-meta-priority">
+      <span class="label">Prioridad</span>
+      <span class="value">Pseudofoliculitis · PIH · SPF · KP</span>
+    </div>
+  </div>
+  <div class="cover-note" aria-hidden="true">v24 · Rutina corporal dividida en 3 variantes situacionales (AM · PM Post-Gym · PM Sin Gym) · SPF corporal solo para playa · Misma rutina facial</div>
+</div>
+
+<a href="#main-content" class="skip-link">Saltar al contenido</a>
+
+<!-- ⚡ OVERDRIVE — Walkthrough overlay (hidden until "Iniciar rutina" clicked) -->
+<div class="walkthrough" id="walkthrough" role="dialog" aria-modal="true" aria-labelledby="walk-step-name" aria-hidden="true">
+  <div class="walkthrough-shell">
+    <button class="walkthrough-close" id="walk-close" aria-label="Cerrar rutina">×</button>
+    <div class="walkthrough-meta">
+      <span class="walkthrough-meta-icon" id="walk-icon">☀️</span>
+      <span id="walk-title">Rutina AM</span>
+      <span class="walkthrough-step-counter">Paso <strong id="walk-step-num">1</strong> · <span id="walk-step-total">5</span></span>
+    </div>
+    <div class="walkthrough-bar"><div class="walkthrough-bar-fill" id="walk-bar"></div></div>
+    <div class="walkthrough-step" id="walk-step">
+      <!-- step content injected by JS -->
+    </div>
+    <div class="walkthrough-controls">
+      <button class="walk-btn" id="walk-back">Anterior</button>
+      <button class="walk-btn primary" id="walk-next">Siguiente</button>
+    </div>
+  </div>
+</div>
+
+<main id="main-content">
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- PÁGINA 1 — REFERENCIA RÁPIDA FACIAL AM/PM         -->
+<!-- ══════════════════════════════════════════════════ -->
+<section class="page page-break" aria-labelledby="sec-cheatsheet-title">
+  <div class="section-header">
+    <div class="section-num">01</div>
+    <h2 class="section-title" id="sec-cheatsheet-title"><span>De un vistazo</span>Rutina Facial Diaria</h2>
+  </div>
+
+  <div class="cheatsheet">
+    <div class="cheat-title">Todos los Días — En Orden</div>
+    <div class="cheat-grid">
+      <div>
+        <div class="cheat-col-title">☀️ Mañana — 5 Pasos</div>
+        <div class="cheat-step"><div class="cheat-num">1</div><div class="cheat-text"><strong><span class="prod-ref" data-prod="cerave_foam">CeraVe Foaming Cleanser</span></strong><br>60 seg · agua tibia · secar con toquecitos</div></div>
+        <div class="cheat-step"><div class="cheat-num hi">2</div><div class="cheat-text"><strong><span class="prod-ref" data-prod="caffeine">Caffeine Solution 5% + EGCG</span></strong><br>Solo bajo los ojos · dedo anular · no frotar</div></div>
+        <div class="cheat-step"><div class="cheat-num">3</div><div class="cheat-text"><strong><span class="prod-ref" data-prod="aquagel">Aquagel Moisturizer</span></strong><br>En piel húmeda · tamaño guisante · esperar 3 min</div></div>
+        <div class="cheat-step"><div class="cheat-num hi">4</div><div class="cheat-text"><strong><span class="prod-ref" data-prod="niacin10">Niacinamide 10% + Zinc 1%</span></strong><br>Cara completa · esperar 2 min</div></div>
+        <div class="cheat-step"><div class="cheat-num hi">5</div><div class="cheat-text"><strong><span class="prod-ref" data-prod="skin1004_spf">Skin1004 Sun Serum SPF50</span></strong><br>¼ cucharadita · cara + orejas · todos los días</div></div>
+      </div>
+      <div>
+        <div class="cheat-col-title">🌙 Noche — Alternando</div>
+        <div class="cheat-step"><div class="cheat-num">1</div><div class="cheat-text"><strong><span class="prod-ref" data-prod="cerave_foam">CeraVe Foaming Cleanser</span></strong><br>Igual que la mañana</div></div>
+        <div class="cheat-step"><div class="cheat-num">2</div><div class="cheat-text"><strong><span class="prod-ref" data-prod="aquagel">Aquagel — Capa amortiguadora</span></strong><br>Capa fina · esperar 5–7 min · no negociable</div></div>
+        <div class="cheat-step"><div class="cheat-num hi">3A</div><div class="cheat-text"><strong>NOCHES DE EPIDUO 🟢</strong><br><span class="prod-ref" data-prod="epiduo">Epiduo</span> · Tamaño guisante · cara completa · no enjuagar<br><em style="font-size:10px;color:var(--c-sage-light);">+ <span class="prod-ref" data-prod="centella">Centella</span> después si hay ardor</em></div></div>
+        <div class="cheat-step"><div class="cheat-num">3B</div><div class="cheat-text"><strong>NOCHES DE DESCANSO 💤</strong><br>Solo <span class="prod-ref" data-prod="aquagel">Aquagel</span> · piel descansa sin activos</div></div>
+      </div>
+    </div>
+    <div class="cheat-note"><span class="prod-ref" data-prod="centella">Centella Ampoule</span>: disponible post-Epiduo si hay ardor y en mañanas reactivas · Aquaphor: solo labios · Post-gym: lavar cara en menos de 30 min · Al agotar productos: upgrade a Anthelios SPF60 + CeraVe Moisturizing Cream</div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- PÁGINA 2 — RUTINA CORPORAL DIARIA Y PLAYA         -->
+<!-- ══════════════════════════════════════════════════ -->
+<section class="page page-break" aria-labelledby="sec-body-title">
+  <div class="section-header">
+    <div class="section-num teal">02</div>
+    <h2 class="section-title" id="sec-body-title"><span>Cuerpo — Referencia Rápida</span>Rutina Corporal Diaria y Playa</h2>
+  </div>
+
+  <div class="routine-hdr" id="rutina-cuerpo">
+    <div class="routine-icon">🚿</div>
+    <div>
+      <div class="routine-label">Rutina Corporal — AM, PM Post-Gym, PM Sin Gym</div>
+      <div class="routine-sub">3 variantes adaptadas al contexto del día · Una sola al día · KP/PIH integrada en muslos y nalgas</div>
+    </div>
+  </div>
+
+  <div class="callout info" style="margin-bottom:var(--sp-5);">
+    <span class="callout-icon">🧬</span>
+    <div class="callout-body">
+      <div class="callout-title">Keratosis Pilaris + PIH en muslos y nalgas — integrado en la rutina diaria</div>
+      <p>KP activa (puntitos marrón) + PIH (manchas grandes oscuras). Se manejan dentro de la rutina corporal — no es protocolo aparte. Clave: SA en la ducha + AHA/BHA en la loción 3x/sem.</p>
+    </div>
+  </div>
+
+  <!-- SELECTOR DE VARIANTE -->
+  <div class="callout" style="background:var(--c-teal-tint);border-left:3px solid var(--c-teal);margin-bottom:var(--sp-5);">
+    <span class="callout-icon">🧭</span>
+    <div class="callout-body">
+      <div class="callout-title" style="color:var(--c-teal);">Una sola rutina al día — elige la variante según el contexto</div>
+      <p>Las 3 variantes incluyen los mismos productos esenciales. Cambia solo el contexto y unas pequeñas decisiones (cuándo aplicar antitranspirante, secuencia de productos). Hacer una sola al día — no doble aplicación de SA.</p>
+    </div>
+  </div>
+
+  <!-- ─────────── AM ─────────── -->
+  <div class="routine-hdr" id="rutina-cuerpo-am" style="margin-top:var(--sp-6);">
+    <div class="routine-icon">☀️</div>
+    <div>
+      <div class="routine-label">Variante 1 — AM (Rutina de Mañana)</div>
+      <div class="routine-sub">Días sin gym · Días con gym AM · Después de la ducha matutina</div>
+    </div>
+  </div>
+
+  <div class="steps reveal-stagger" style="margin-bottom:var(--sp-7);">
+    <div class="step step-body">
+      <div class="step-n body">1</div>
+      <div class="step-body">
+        <div class="step-name">Ducha — Jabón regular primero, luego <span class="prod-ref" data-prod="cerave_sa_wash">CeraVe SA Body Wash</span></div>
+        <div class="step-desc">Agua tibia. (1) Lavarse todo el cuerpo con jabón regular y enjuagar. (2) Aplicar el CeraVe SA solo en zonas objetivo: espalda, pecho, hombros, muslos, nalgas. <strong>60–90 seg de contacto</strong> mientras te lavas el pelo u otra cosa. (3) Enjuagar al final. El SA va de último — sin jabón encima después.</div>
+        <span class="tag tag-body">Regular → SA → enjuagar · 60–90 seg contacto</span>
+      </div>
+    </div>
+    <div class="step step-body">
+      <div class="step-n body">2</div>
+      <div class="step-body">
+        <div class="step-name"><span class="prod-ref" data-prod="borocanfor">Borocanfor Cool</span> — Pies</div>
+        <div class="step-desc">Post-secado, entre los dedos y planta, antes de calcetines.</div>
+        <span class="tag tag-keep">Diario</span>
+      </div>
+    </div>
+    <div class="step step-body">
+      <div class="step-n body">3</div>
+      <div class="step-body">
+        <div class="step-name"><span class="prod-ref" data-prod="dove_antitr">Dove Antitranspirante 72H</span> — Axilas</div>
+        <div class="step-desc">Antes de vestirse. Si hay gym más tarde ese día, este aplicado AM cubre todo el día sin reaplicar.</div>
+        <span class="tag tag-body">Antes del trabajo</span>
+      </div>
+    </div>
+    <div class="step step-body">
+      <div class="step-n body">4</div>
+      <div class="step-body">
+        <div class="step-name">Humectante Corporal — Piel todavía húmeda</div>
+        <div class="step-desc"><strong>Pecho, espalda, hombros, cuello, brazos, piernas:</strong> <span class="prod-ref" data-prod="cerave_dml">CeraVe Daily Moisturizing Lotion</span>.<br>
+        <strong>Muslos y nalgas — Lun/Mié/Vie:</strong> <span class="prod-ref" data-prod="cerave_sa_lotion">CeraVe SA Body Lotion</span> · 5 min antes de vestirse.<br>
+        <strong>Muslos y nalgas — días de descanso:</strong> <span class="prod-ref" data-prod="cerave_lotion">CeraVe Body Lotion sin fragancia</span>.<br>
+        <strong>Manchas más marcadas (opcional, 2–3x/sem):</strong> unas gotas de <span class="prod-ref" data-prod="niacin10">Niacinamide 10%</span> sobre la mancha antes de la loción.<br>
+        <strong>Manos:</strong> <span class="prod-ref" data-prod="nuvel">Nuvel Argán</span>.</div>
+        <span class="tag tag-body">Primeros 3 min · Piel húmeda</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────── PM POST-GYM ─────────── -->
+  <div class="routine-hdr" id="rutina-cuerpo-pm-gym" style="margin-top:var(--sp-6);">
+    <div class="routine-icon">🏋️</div>
+    <div>
+      <div class="routine-label">Variante 2 — PM Post-Gym (la más estratégica)</div>
+      <div class="routine-sub">Ducha en ≤30 min post-entreno · El SA hace más en piel post-sudor</div>
+    </div>
+  </div>
+
+  <div class="callout warn" style="margin-bottom:var(--sp-4);">
+    <span class="callout-icon">⏱️</span>
+    <div class="callout-body">
+      <div class="callout-title">La regla de los 30 minutos</div>
+      <p>Sudor + calor residual = ambiente perfecto para C. acnes. Ducharte en menos de 30 min post-entreno previene brotes en espalda y pecho. Agua tibia, nunca caliente.</p>
+    </div>
+  </div>
+
+  <div class="steps reveal-stagger" style="margin-bottom:var(--sp-7);">
+    <div class="step step-body">
+      <div class="step-n body">1</div>
+      <div class="step-body">
+        <div class="step-name">Ducha — Jabón regular → <span class="prod-ref" data-prod="cerave_sa_wash">CeraVe SA Body Wash</span></div>
+        <div class="step-desc">Igual que AM: jabón regular primero en todo el cuerpo + enjuagar. Luego SA en zonas objetivo, <strong>60–90 seg de contacto</strong>, enjuagar al final. <strong>Días de sauna:</strong> el SA va sobre piel pre-tratada por el calor — más eficacia, mismo tiempo de contacto.</div>
+        <span class="tag tag-body">Regular → SA → enjuagar · 60–90 seg</span>
+      </div>
+    </div>
+    <div class="step step-body">
+      <div class="step-n body">2</div>
+      <div class="step-body">
+        <div class="step-name">Pelo — Día de lavado o refresh</div>
+        <div class="step-desc"><strong>Día de lavado (2–3x/sem):</strong> <span class="prod-ref" data-prod="cantu_shampoo">Cantu Shampoo</span> en cuero cabelludo + <span class="prod-ref" data-prod="cantu_cond">Cantu Conditioner</span> medios a puntas 3–5 min.<br><strong>Día de refresh:</strong> solo agua tibia en cuero cabelludo, sin shampoo.</div>
+        <span class="tag tag-keep">Sauna o entreno intenso = día de lavado</span>
+      </div>
+    </div>
+    <div class="step step-body">
+      <div class="step-n body">3</div>
+      <div class="step-body">
+        <div class="step-name"><span class="prod-ref" data-prod="borocanfor">Borocanfor Cool</span> — Pies</div>
+        <div class="step-desc">Post-secado, entre los dedos y planta. El vestuario del gym = foco de tinea pedis. Sin excepción.</div>
+        <span class="tag tag-keep">Inmediato post-secado</span>
+      </div>
+    </div>
+    <div class="step step-body">
+      <div class="step-n body">4</div>
+      <div class="step-body">
+        <div class="step-name"><span class="prod-ref" data-prod="dove_antitr">Dove Antitranspirante</span> — Axilas</div>
+        <div class="step-desc">Reaplicar post-gym solo si el del AM ya tiene más de 12h. Si te lo pusiste antes del gym esa misma mañana: skip — el 72h sigue activo.</div>
+        <span class="tag tag-body">Reaplicar solo si AM expiró</span>
+      </div>
+    </div>
+    <div class="step step-body">
+      <div class="step-n body">5</div>
+      <div class="step-body">
+        <div class="step-name">Humectante Corporal — Piel todavía húmeda</div>
+        <div class="step-desc">Misma distribución que AM:<br>
+        <strong>General:</strong> <span class="prod-ref" data-prod="cerave_dml">CeraVe Daily Moisturizing Lotion</span>.<br>
+        <strong>Muslos y nalgas — Lun/Mié/Vie:</strong> <span class="prod-ref" data-prod="cerave_sa_lotion">CeraVe SA Body Lotion</span>.<br>
+        <strong>Otros días:</strong> <span class="prod-ref" data-prod="cerave_lotion">CeraVe Body Lotion sin fragancia</span>.<br>
+        <strong>Manos:</strong> <span class="prod-ref" data-prod="nuvel">Nuvel Argán</span>.</div>
+        <span class="tag tag-body">Primeros 3 min · Piel húmeda</span>
+      </div>
+    </div>
+    <div class="step step-body">
+      <div class="step-n body">6</div>
+      <div class="step-body">
+        <div class="step-name">Pelo — Estilizado en húmedo</div>
+        <div class="step-desc">Si es día de lavado: <span class="prod-ref" data-prod="garnier_curl">Garnier Curl Cream</span> + capa fina de <span class="prod-ref" data-prod="eco_styler">ECO Styler Gel</span> en humedad tropical. Scrunch suave, no tocar mientras seca.</div>
+        <span class="tag tag-body">Pelo todavía húmedo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─────────── PM SIN GYM ─────────── -->
+  <div class="routine-hdr" id="rutina-cuerpo-pm" style="margin-top:var(--sp-6);">
+    <div class="routine-icon">🌙</div>
+    <div>
+      <div class="routine-label">Variante 3 — PM Sin Gym (día de calor o preferencia)</div>
+      <div class="routine-sub">Días que te duchas solo de noche · Sin entreno previo</div>
+    </div>
+  </div>
+
+  <div class="steps reveal-stagger" style="margin-bottom:var(--sp-7);">
+    <div class="step step-body">
+      <div class="step-n body">1</div>
+      <div class="step-body">
+        <div class="step-name">Ducha — Jabón regular → <span class="prod-ref" data-prod="cerave_sa_wash">CeraVe SA Body Wash</span></div>
+        <div class="step-desc">Misma secuencia que AM: regular → SA en zonas objetivo → 60–90 seg → enjuagar. El SA actúa mejor sobre piel que tuvo todo el día acumulando sudor y sebo, lo que hace esta variante eficaz para días de mucho calor.</div>
+        <span class="tag tag-body">Regular → SA → enjuagar · 60–90 seg</span>
+      </div>
+    </div>
+    <div class="step step-body">
+      <div class="step-n body">2</div>
+      <div class="step-body">
+        <div class="step-name"><span class="prod-ref" data-prod="borocanfor">Borocanfor Cool</span> — Pies</div>
+        <div class="step-desc">Post-secado. Aunque vayas a dormir descalzo, el Borocanfor previene la humedad nocturna entre los dedos.</div>
+        <span class="tag tag-keep">Diario</span>
+      </div>
+    </div>
+    <div class="step step-body">
+      <div class="step-n body">3</div>
+      <div class="step-body">
+        <div class="step-name"><span class="prod-ref" data-prod="dove_antitr">Dove Antitranspirante</span> — Axilas (opcional PM)</div>
+        <div class="step-desc">El antitranspirante PM cubre mejor las primeras horas de sueño y todo el día siguiente. Si te lo pusiste AM y el 72h sigue activo, no es necesario.</div>
+        <span class="tag tag-body">Reaplicar solo si AM expiró</span>
+      </div>
+    </div>
+    <div class="step step-body">
+      <div class="step-n body">4</div>
+      <div class="step-body">
+        <div class="step-name">Humectante Corporal — Piel todavía húmeda</div>
+        <div class="step-desc">Misma distribución que AM:<br>
+        <strong>General:</strong> <span class="prod-ref" data-prod="cerave_dml">CeraVe Daily Moisturizing Lotion</span>.<br>
+        <strong>Muslos y nalgas — Lun/Mié/Vie:</strong> <span class="prod-ref" data-prod="cerave_sa_lotion">CeraVe SA Body Lotion</span>.<br>
+        <strong>Otros días:</strong> <span class="prod-ref" data-prod="cerave_lotion">CeraVe Body Lotion sin fragancia</span>.<br>
+        <strong>Manchas más marcadas (opcional, 2–3x/sem):</strong> unas gotas de <span class="prod-ref" data-prod="niacin10">Niacinamide 10%</span> sobre la mancha antes de la loción.<br>
+        <strong>Manos:</strong> <span class="prod-ref" data-prod="nuvel">Nuvel Argán</span>.</div>
+        <span class="tag tag-body">Primeros 3 min · Piel húmeda</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SPF SEPARADO (no es paso de ducha) -->
+  <div class="callout" style="background:var(--c-amber-tint, #FBF4E8);border-left:3px solid var(--c-gold);margin-bottom:var(--sp-5);">
+    <span class="callout-icon">☀️</span>
+    <div class="callout-body">
+      <div class="callout-title" style="color:var(--c-gold);">SPF corporal — solo en playa o exposición prolongada</div>
+      <p>No aplicas SPF corporal diario. <span class="prod-ref" data-prod="bravo_spf">Bravo SPF 50+ Spray</span> solo en días de playa, piscina o exposición solar prolongada — ver callout de playa abajo. El SPF de cuello y orejas se aplica en la rutina facial AM con el SPF de la cara.</p>
+    </div>
+  </div>
+
+  <!-- LO QUE NO HACER -->
+  <div class="callout danger" style="margin-bottom:var(--sp-4);">
+    <span class="callout-icon">🚫</span>
+    <div class="callout-body">
+      <div class="callout-title">Lo que NO hacer — Empeora la KP y el PIH</div>
+      <p>No rascar los puntitos. No scrubs físicos (piedra pómez, esponjas duras) — la abrasión inflama el folículo. No agua muy caliente. No productos con fragancia fuerte (Jergens, Dove Go Fresh) en estas zonas.</p>
+    </div>
+  </div>
+
+  <div class="callout warn" style="margin-bottom:var(--sp-4);">
+    <span class="callout-icon">👕</span>
+    <div class="callout-body">
+      <div class="callout-title">Ropa de gym ajustada — El perpetuador silencioso</div>
+      <p>Ropa sintética ajustada + sudor + calor = fricción constante en muslos y nalgas → más KP y PIH. Cambiar a shorts holgados de poliéster de secado rápido. Lavar la ropa deportiva después de cada uso.</p>
+    </div>
+  </div>
+
+  <div class="callout teal" style="margin-top:var(--sp-5);">
+    <span class="callout-icon">☀️</span>
+    <div class="callout-body">
+      <div class="callout-title">Días de playa o exposición prolongada</div>
+      <p><span class="prod-ref" data-prod="bravo_spf">Bravo SPF 50+ Spray</span> en todo el cuerpo expuesto · mínimo 30ml · frotar siempre · reaplicar cada 2h y después de nadar. <span class="prod-ref" data-prod="rash_guard">Rash guard UPF 50 + sombrero de ala ancha</span> = más protección que cualquier crema solar.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- PÁGINA 3 — RUTINAS FACIALES DETALLADAS            -->
+<!-- ══════════════════════════════════════════════════ -->
+<section class="page page-break" aria-labelledby="sec-rutinas-faciales-title">
+  <div class="section-header">
+    <div class="section-num">03</div>
+    <h2 class="section-title" id="sec-rutinas-faciales-title"><span>Paso a Paso</span>Rutinas Faciales con Detalle</h2>
+  </div>
+
+  <div class="routine-hdr" id="rutina-am">
+    <div class="routine-icon">☀️</div>
+    <div>
+      <div class="routine-label">Mañana — 5 Pasos, Todos los Días</div>
+      <div class="routine-sub">Menos de 8 minutos · Sin excepciones · Esta rutina no cambia</div>
+    </div>
+    <button class="start-routine-btn" data-routine="am" type="button" aria-label="Iniciar rutina de mañana paso a paso">Iniciar rutina</button>
+  </div>
+  <div class="steps reveal-stagger" style="margin-bottom:var(--sp-8);"
+   >
+    <div class="step">
+      <div class="step-n">1</div>
+      <div class="step-body">
+        <div class="step-name"><span class="prod-ref" data-prod="cerave_foam">CeraVe Foaming Facial Cleanser</span></div>
+        <div class="step-desc">Agua tibia. 1–2 bombadas, movimientos circulares 60 seg. Enjuagar bien. Secar con toquecitos.</div>
+        <span class="tag tag-keep">AM + PM diario · Producto definitivo · Nunca cambiar</span>
+      </div>
+    </div>
+    <div class="step step-new">
+      <div class="step-n sub">2</div>
+      <div class="step-body">
+        <div class="step-name"><span class="prod-ref" data-prod="caffeine">The Ordinary Caffeine Solution 5% + EGCG</span></div>
+        <div class="step-desc">Solo bajo los ojos. Dedo anular, toquecitos suaves, sin frotar. Suspender si vuelve el ardor periorbital.</div>
+        <span class="tag tag-caution">Solo bajo los ojos · suspender si hay ardor</span>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-n">3</div>
+      <div class="step-body">
+        <div class="step-name"><span class="prod-ref" data-prod="aquagel">Farmatodo Aquagel (HA + Pantenol)</span></div>
+        <div class="step-desc">Tamaño guisante en piel ligeramente húmeda. Esperar 3 min antes del siguiente paso. Al agotar: reemplazar por CeraVe Moisturizing Cream.</div>
+        <span class="tag tag-keep">AM Paso 3 · Piel húmeda · Esperar 3 min</span>
+      </div>
+    </div>
+    <div class="step step-new">
+      <div class="step-n sub">4</div>
+      <div class="step-body">
+        <div class="step-name"><span class="prod-ref" data-prod="niacin10">The Ordinary Niacinamide 10% + Zinc 1%</span> <span class="badge badge-gold">Terminar, luego bajar a 5%</span></div>
+        <div class="step-desc">Unas gotas, cara completa, evitar el área bajo los ojos. La dosis óptima clínica es 4–5%; al recomprar, bajar a 5%.</div>
+        <span class="tag tag-caution">Usar los frascos actuales · bajar a 5% al recomprar</span>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-n">5</div>
+      <div class="step-body">
+        <div class="step-name"><span class="prod-ref" data-prod="skin1004_spf">Skin1004 Hyalu-Cica Sun Serum SPF50</span> <span class="badge badge-gold">Usar hasta agotar · luego Anthelios</span></div>
+        <div class="step-desc">¼ cucharadita mínimo. Cara + orejas + cuello. Reaplicar a mediodía si hay sol directo. Al agotar: pasar al Anthelios SPF60 que ya tienes.</div>
+        <span class="tag tag-keep">AM Paso 5 · Todos los días sin excepción</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout info" style="margin-bottom:var(--sp-8);">
+    <span class="callout-icon">💦</span>
+    <div class="callout-body">
+      <div class="callout-title">Días de mucho sol o sudoración</div>
+      <p>Reaplicar SPF cada 2h de exposición directa. Papel absorbente para el exceso de sebo a mediodía — nunca omitir el SPF para reducir brillo.</p>
+    </div>
+  </div>
+
+  <div class="routine-hdr" id="rutina-pm">
+    <div class="routine-icon">🌙</div>
+    <div>
+      <div class="routine-label">Noche — Dos Tipos Alternados</div>
+      <div class="routine-sub">Epiduo en escalada · Noches de descanso con SA 2% opcional</div>
+    </div>
+    <button class="start-routine-btn" data-routine="pm" type="button" aria-label="Iniciar rutina de noche paso a paso">Iniciar rutina</button>
+  </div>
+  <div class="steps reveal-stagger">
+    <div class="step">
+      <div class="step-n pm">1</div>
+      <div class="step-body">
+        <div class="step-name"><span class="prod-ref" data-prod="cerave_foam">CeraVe Foaming Facial Cleanser</span></div>
+        <div class="step-desc">Técnica idéntica a la mañana. Si entrenaste hoy y te lavaste post-gym, vuelve a lavarte antes de la rutina nocturna.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-n pm">2</div>
+      <div class="step-body">
+        <div class="step-name"><span class="prod-ref" data-prod="cerave_moist">CeraVe Moisturizing Cream — Capa Amortiguadora</span> <span class="badge badge-sage">Reemplaza Aquagel</span></div>
+        <div class="step-desc">Capa fina por toda la cara. Esperar 5–7 minutos antes del Epiduo — el buffer reduce la penetración abrupta del adapaleno y previene el ardor. No acortar el tiempo.</div>
+        <span class="tag tag-keep">5–7 min · Poner temporizador · No negociable</span>
+      </div>
+    </div>
+    <div class="step step-epiduo">
+      <div class="step-n pm">3A</div>
+      <div class="step-body">
+        <div class="step-name">🟢 NOCHES DE <span class="prod-ref" data-prod="epiduo">EPIDUO — Adapalene 0.1% + BPO 2.5%</span></div>
+        <div class="step-desc">Tamaño guisante, cara completa. Escalada: Sem 1–2 → 2 noches/sem · Sem 3–4 → 3–4 noches · Sem 5+ → 4–5 noches. Dejar 2mm alrededor de ojos y comisuras. No enjuagar. Si arde 10–15 min después: <span class="prod-ref" data-prod="centella">Centella Ampoule</span> con toquecitos. Aplicar ≥4 horas después de afeitarse — nunca en piel recién rasurada.</div>
+        <span class="tag tag-keep">Guisante · Toda la cara · No enjuagar · Escalar gradualmente</span>
+      </div>
+    </div>
+    <div class="step step-epiduo" style="background:var(--c-surface);border-color:var(--c-border);">
+      <div class="step-n sub">↳</div>
+      <div class="step-body">
+        <div class="step-name"><span class="prod-ref" data-prod="centella">Centella Ampoule</span> — Si hay ardor post-Epiduo <span class="badge badge-sage">Disponible si se necesita</span></div>
+        <div class="step-desc">Unas gotas con toquecitos solo en la zona irritada. No retirar el Epiduo. También en mañanas reactivas debajo del humectante.</div>
+        <span class="tag tag-keep">Post-Epiduo si hay ardor · No retirar el Epiduo</span>
+      </div>
+    </div>
+    <div class="step step-rest">
+      <div class="step-n alt">3B</div>
+      <div class="step-body">
+        <div class="step-name">💤 NOCHES DE DESCANSO — <span class="prod-ref" data-prod="cerave_moist">CeraVe Cream</span> + SA 2% opcional</div>
+        <div class="step-desc"><strong>Descanso puro:</strong> solo <span class="prod-ref" data-prod="cerave_moist">CeraVe Moisturizing Cream</span>. Si la piel está reactiva, unas gotas de <span class="prod-ref" data-prod="centella">Centella</span> debajo.<br><strong>Noche de SA (2–3x/sem, cuando la barrera lo tolere):</strong> limpiador → <span class="prod-ref" data-prod="sa2_toner">SA 2% leave-on toner</span> → CeraVe Cream. El SA penetra el folículo donde está el pelo encarnado. Nunca SA + Epiduo la misma noche.</div>
+        <span class="tag tag-keep">CeraVe Cream · Centella opcional si está reactiva</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- PÁGINA 4 — FASES DEL EPIDUO                       -->
+<!-- ══════════════════════════════════════════════════ -->
+<section class="page page-break" aria-labelledby="sec-fases-epiduo-title">
+  <div class="section-header">
+    <div class="section-num">04</div>
+    <h2 class="section-title" id="sec-fases-epiduo-title"><span>Escalada del Epiduo</span>Protocolo de Reintroducción — 4 Fases</h2>
+  </div>
+  <p style="font-size:13px;color:var(--c-text-2);margin-bottom:var(--sp-5);line-height:1.65;max-width:65ch;">Rash superado. Epiduo reintroducido sin efectos adversos. <strong>El Epiduo es apoyo farmacológico</strong> — el protocolo de afeitado es el pilar #1 del tratamiento de la PFB.</p>
+
+  <!-- ⚡ Interactive phase tracker — sets a start date, highlights current phase automatically -->
+  <div class="phase-tracker" id="phase-tracker">
+    <span class="phase-tracker-label">📍 Fecha de reintroducción:</span>
+    <input type="date" id="epiduo-start" aria-label="Fecha en que reintrodujiste Epiduo">
+    <button class="phase-tracker-clear" id="epiduo-clear" type="button" hidden>Borrar</button>
+    <span class="computed" id="phase-computed">Marca la fecha y el dashboard te dirá qué fase te toca hoy.</span>
+  </div>
+
+  <div class="phase-grid reveal-stagger" id="epiduo-phase-grid" style="margin-bottom:var(--sp-6);">
+    <div class="phase-card" data-phase="0">
+      <div class="phase-badge" style="background:#d6d2cb;color:#5c5852;">✅ Completada</div>
+      <div class="phase-title">Recuperación de la Barrera</div>
+      <div class="phase-detail"><strong>Superada.</strong><br><br>Sin Epiduo, sin ácidos. Solo Limpiador + Centella + CeraVe Cream. Barrera recuperada.</div>
+    </div>
+    <div class="phase-card" data-phase="1">
+      <div class="phase-badge">Sem 1–2</div>
+      <div class="phase-title">Reintroducción Conservadora</div>
+      <div class="phase-detail"><strong style="color:var(--c-sage);">Epiduo: 2 noches/semana · Cantidad guisante</strong><br><br>Buffer con CeraVe Cream 5–7 min. Centella DESPUÉS si hay cualquier sensación. Noches sin Epiduo: solo CeraVe Cream. Sin ácidos todavía.</div>
+    </div>
+    <div class="phase-card" data-phase="2">
+      <div class="phase-badge">Sem 3–4</div>
+      <div class="phase-title">Estabilización — Posibles Reacciones Transitorias</div>
+      <div class="phase-detail"><strong style="color:var(--c-sage);">Epiduo: 3–4 noches/semana · Guisante normal</strong><br><br>Posibles reacciones transitorias (descamación leve, eritema local). <strong>En PFB no hay purga de comedones</strong> — sí puede haber enrojecimiento en zonas de pelos activos. Buffer: 5 min. Centella disponible post-Epiduo.</div>
+    </div>
+    <div class="phase-card" data-phase="3">
+      <div class="phase-badge">Semana 5+</div>
+      <div class="phase-title">Mantenimiento Completo</div>
+      <div class="phase-detail"><strong style="color:var(--c-sage);">Epiduo: 4–5 noches/semana</strong><br><br>El adapaleno maneja la exfoliación solo. Noches sin Epiduo: CeraVe Cream. Centella para noches reactivas. Sem 6+: reintroducir Aquagel si la barrera está estable.</div>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <span class="callout-icon">📅</span>
+    <div class="callout-body">
+      <div class="callout-title">Cadencia semanal estable (semana 7+ post-rash)</div>
+      <p>Lun: Epiduo · Mar: Descanso · Mié: Epiduo · Jue: Ácido azelaico en manchas (desde sem 6) · Vie: Epiduo · Sáb: Descanso · Dom: Epiduo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- PÁGINA 5 — LÍNEA DE TIEMPO                         -->
+<!-- ══════════════════════════════════════════════════ -->
+<section class="page page-break" aria-labelledby="sec-timeline-title">
+  <div class="section-header">
+    <div class="section-num">05</div>
+    <h2 class="section-title" id="sec-timeline-title"><span>Qué Esperar y Cuándo</span>Línea de Tiempo de Resultados</h2>
+  </div>
+  <div class="timeline reveal-stagger">
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-period tp-rash" style="background:var(--c-sage);color:white;">Ahora ✅</div><div class="tl-line"></div></div>
+      <div class="tl-content" style="background:var(--c-sage-tint);border-color:var(--c-sage-light);">
+        <div class="tl-title">🟢 Rash superado — Epiduo reintroducido, sin efectos adversos</div>
+        <div class="tl-text">Barrera recuperada. Estás en Fase 2: 2 noches/sem con guisante normal. Escalar a 4 noches en sem 3–4. El adapaleno trabaja sobre el PIH desde ahora.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-period">Sem 1–2</div><div class="tl-line"></div></div>
+      <div class="tl-content">
+        <div class="tl-title">Reintroducción Conservadora</div>
+        <div class="tl-text">Epiduo 2 noches/sem, cantidad guisante, buffer 7 min. Adaptación normal de la piel. Si hay irritación, espera un día más antes de la siguiente aplicación.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-period">Sem 3–4</div><div class="tl-line"></div></div>
+      <div class="tl-content">
+        <div class="tl-title">Adaptación — No Abandonar</div>
+        <div class="tl-text">Posibles reacciones transitorias (eritema, descamación leve). En PFB no hay "purga de comedones" — solo enrojecimiento en zonas de pelos activos. 3–4 noches/sem. Añadir SA 2% en noches de descanso si la barrera lo tolera.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-period">Sem 5–8</div><div class="tl-line"></div></div>
+      <div class="tl-content">
+        <div class="tl-title">Primeros Cambios Visibles</div>
+        <div class="tl-text">Epiduo 5–7 noches/sem. Lesiones foliculares activas se reducen. Textura más suave. Poros más pequeños. Fotografía ahora para comparar en sem 8.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-period">Mes 3</div><div class="tl-line"></div></div>
+      <div class="tl-content">
+        <div class="tl-title">PIH en Aclaramiento Visible</div>
+        <div class="tl-text">Manchas oscuras se aclaran notablemente. Menos pelos encarnados nuevos si el afeitado se mantiene correcto. Tono comienza a uniformarse.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-period">Mes 4–6</div><div class="tl-line"></div></div>
+      <div class="tl-content">
+        <div class="tl-title">Transformación Significativa — Evaluar Próximo Paso</div>
+        <div class="tl-text">Mejora visible en claridad, tono y textura. PIH reducido. Si la PFB persiste con todo bien hecho, este es el momento de consultar derma para <strong>láser Nd:YAG 1064nm</strong> — el único tratamiento definitivo en piel Fitzpatrick IV. 4–6 sesiones.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ -->
+  <!-- LÍNEA DE TIEMPO — KP / PIH CORPORAL           -->
+  <!-- ══════════════════════════════════════════════ -->
+  <div style="margin-top:var(--sp-12);">
+    <div class="routine-hdr" style="margin-bottom:var(--sp-5);">
+      <div class="routine-icon">🦵</div>
+      <div>
+        <div class="routine-label">Proyección Corporal — KP + PIH en Muslos y Nalgas</div>
+        <div class="routine-sub">El recambio celular corporal es 2x más lento que el facial · Paciencia obligatoria</div>
+      </div>
+    </div>
+
+    <div class="timeline reveal-stagger">
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-period">Sem 1–2</div><div class="tl-line"></div></div>
+        <div class="tl-content">
+          <div class="tl-title">Adaptación inicial</div>
+          <div class="tl-text">CeraVe SA Body Wash diario + SA Body Lotion 3x/semana. Posible descamación ligera al principio — normal. La piel puede sentirse más suave al tacto desde la primera semana, pero los puntitos siguen visibles.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-period">Sem 3–4</div><div class="tl-line"></div></div>
+        <div class="tl-content">
+          <div class="tl-title">Textura empieza a cambiar</div>
+          <div class="tl-text">Tapones de queratina se disuelven progresivamente. Menos rugosidad. Puntitos menos elevados aunque la pigmentación aún visible. SPF en piernas obligatorio — sin él las manchas se renuevan más rápido de lo que el AHA aclara.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-period">Sem 5–8</div><div class="tl-line"></div></div>
+        <div class="tl-content">
+          <div class="tl-title">Mejoría visible de la KP activa</div>
+          <div class="tl-text">Los puntitos pequeños empiezan a desaparecer. Textura más uniforme en muslos y nalgas. Fotografía ahora para comparar en mes 3. Las manchas grandes (PIH viejo) aún no han cambiado — es esperado.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-period">Mes 3</div><div class="tl-line"></div></div>
+        <div class="tl-content">
+          <div class="tl-title">PIH empieza a aclarar</div>
+          <div class="tl-text">Las manchas oscuras más pronunciadas se ven más claras. La niacinamida local acelera el proceso. La textura ya es claramente diferente al inicio. <strong>No abandones aquí</strong> — el PIH corporal toma 3–6 meses.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-period">Mes 4–6</div><div class="tl-line"></div></div>
+        <div class="tl-content">
+          <div class="tl-title">Transformación visible — Tono uniforme</div>
+          <div class="tl-text">KP activa controlada al ~80%, manchas de PIH claramente más claras, textura uniforme. La rutina se mantiene de por vida — la KP es genética y vuelve si se abandona. Si el PIH persiste sin cambios a los 6 meses: derma para peeling químico o láser.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SECCIÓN LISTA DE COMPRAS — INVENTARIO DINÁMICO    -->
+<!-- ══════════════════════════════════════════════════ -->
+<section class="page page-break" id="rutina-compras" aria-labelledby="sec-compras-title">
+  <div class="section-header">
+    <div class="section-num" style="background:var(--c-rash);color:white;">🛒</div>
+    <h2 class="section-title" id="sec-compras-title"><span>Inventario y Tracking</span>Lista de Compras</h2>
+  </div>
+
+  <div class="shop-intro">
+    <div class="shop-intro-text">
+      Marca lo que ya <strong>tienes en casa</strong>. Las rutinas y protocolos se actualizarán automáticamente — los productos que falten aparecerán resaltados con ⚠ en cada paso. Tu progreso se guarda automáticamente en este navegador.
+    </div>
+    <div class="shop-stats">
+      <div class="shop-stat">
+        <span class="shop-stat-num" id="stat-have">0</span>
+        <span class="shop-stat-label">Tengo</span>
+      </div>
+      <div class="shop-stat">
+        <span class="shop-stat-num warn" id="stat-buy">0</span>
+        <span class="shop-stat-label">Falta</span>
+      </div>
+      <div class="shop-stat">
+        <button class="shop-reset" id="shop-reset" type="button" aria-label="Reiniciar todo">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="missing-banner" id="missing-banner">
+    <strong>⚠ Productos esenciales pendientes:</strong> tu rutina diaria depende de estos. <span id="missing-list"></span>
+  </div>
+
+  <!-- ════════════════════════════════════════════ -->
+  <!-- FACIAL                                        -->
+  <!-- ════════════════════════════════════════════ -->
+  <div class="shop-cat" data-cat="facial">
+    <div class="shop-cat-header">
+      <div class="shop-cat-title"><span class="icon">🧴</span>Facial</div>
+      <div class="shop-cat-meta">Rutina diaria</div>
+    </div>
+    <div class="shop-list">
+
+      <label class="shop-item" data-essential="true">
+        <input type="checkbox" class="shop-check" data-prod="cerave_foam" checked>
+        <div class="shop-content">
+          <div class="shop-name">CeraVe Foaming Facial Cleanser</div>
+          <div class="shop-desc">Limpiador AM + PM diario · sodium lauroyl sarcosinate, no SLS · sin fragancia · producto definitivo</div>
+        </div>
+        <span class="shop-tag essential">Esencial</span>
+      </label>
+
+      <label class="shop-item" data-essential="true">
+        <input type="checkbox" class="shop-check" data-prod="epiduo" checked>
+        <div class="shop-content">
+          <div class="shop-name">Epiduo (Adapalene 0.1% + BPO 2.5%) — Galderma</div>
+          <div class="shop-desc">El producto más importante de la rutina · Tratamiento PM en escalada · Receta médica</div>
+        </div>
+        <span class="shop-tag essential">Esencial</span>
+      </label>
+
+      <label class="shop-item" data-essential="true">
+        <input type="checkbox" class="shop-check" data-prod="cerave_moist" checked>
+        <div class="shop-content">
+          <div class="shop-name">CeraVe Moisturizing Cream — Tarro <span class="badge badge-sage">✓ Recibido · v19</span></div>
+          <div class="shop-desc">Buffer pre-Epiduo y humectante AM. Ceramidas + HA + niacinamida, sin polímeros acrílicos. Reemplaza al Aquagel desde v19. Tarro grande recibido vía Amazon.</div>
+        </div>
+        <span class="shop-tag essential">Activo</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="cerave_ointment">
+        <div class="shop-content">
+          <div class="shop-name">CeraVe Healing Ointment <span class="badge badge-blue">Sello nocturno</span></div>
+          <div class="shop-desc">Micropunta post-Epiduo (15 min después) en zonas de barrera comprometida. Petrolatum + ceramidas, oclusivo puro. Sella la barrera sin interferir con el adapaleno absorbido. También para labios. Farmacia Carol / GBC.</div>
+        </div>
+        <span class="shop-tag recommended">Recomendado</span>
+      </label>
+
+      <label class="shop-item" data-essential="true">
+        <input type="checkbox" class="shop-check" data-prod="aquagel" checked>
+        <div class="shop-content">
+          <div class="shop-name">Farmatodo Aquagel (HA + Pantenol) <span class="badge badge-gold">⏸ Guardado · Sem 6+</span></div>
+          <div class="shop-desc"><strong>Pausado desde v19.</strong> Hydroxyethyl Acrylate/Sodium Acryloyldimethyl Taurate Copolymer genera ardor inmediato sobre barrera en adaptación a retinoide. Retomar en semana 6+ con Epiduo estable. CeraVe Moisturizing Cream lo reemplaza hasta entonces.</div>
+        </div>
+        <span class="shop-tag optional">Guardado · Sem 6+</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="centella" checked>
+        <div class="shop-content">
+          <div class="shop-name">Skin1004 Madagascar Centella Ampoule</div>
+          <div class="shop-desc">Post-Epiduo si hay ardor · Mañanas reactivas · Picadas de mosquito · Reduce TEWL ~42% en 48h</div>
+        </div>
+        <span class="shop-tag essential">Esencial</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="niacin10" checked>
+        <div class="shop-content">
+          <div class="shop-name">The Ordinary Niacinamide 10% + Zinc 1%</div>
+          <div class="shop-desc">AM Paso 4 · Usar los frascos actuales hasta terminar · Al recomprar bajar a 4–5%</div>
+        </div>
+        <span class="shop-tag optional">Mientras dure</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="caffeine" checked>
+        <div class="shop-content">
+          <div class="shop-name">The Ordinary Caffeine Solution 5% + EGCG <span class="badge badge-red">⛔ Suspendida</span></div>
+          <div class="shop-desc"><strong>Suspendida desde v19.</strong> Eugenol (alérgeno EU-26) bajo los ojos generó ardor periorbital con barrera sensibilizada por adapaleno. Retomar en semana 6+ solo en mañanas sin Epiduo la noche anterior. Si arde de nuevo al retomar, descartar definitivamente.</div>
+        </div>
+        <span class="shop-tag replace">Suspendida · Sem 6+</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="skin1004_spf" checked>
+        <div class="shop-content">
+          <div class="shop-name">Skin1004 Hyalu-Cica Sun Serum SPF50 <span class="badge badge-gold">⏸ Usar mientras llega el Anthelios</span></div>
+          <div class="shop-desc">Filtros inestables (avobenzone sin estabilizador) — cobertura UVA colapsa en &lt;1h bajo sol tropical. Seguir usando hasta que llegue el Anthelios Clear Skin SPF60. Reaplicar al mediodía si hay exposición solar.</div>
+        </div>
+        <span class="shop-tag replace">Reemplazando</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="eyemasks" checked>
+        <div class="shop-content">
+          <div class="shop-name">Grace &amp; Stella Energizing Eye Masks</div>
+          <div class="shop-desc">2–3x/semana AM · Antes de la cafeína · Hidratación + brightening óptico</div>
+        </div>
+        <span class="shop-tag optional">Ocasional</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="aquaphor" checked>
+        <div class="shop-content">
+          <div class="shop-name">Aquaphor Healing Ointment <span class="badge badge-gold">⚠️ Solo labios · No sobre Epiduo</span></div>
+          <div class="shop-desc"><strong>Uso exclusivo: labios diario.</strong> NO usar sobre la cara después del Epiduo — el efecto oclusivo sobre múltiples capas concentra el calor y el BPO causando ardor intenso (confirmado v19). Tampoco usar como sello nocturno post-Epiduo. Solo emergencias de grietas o heridas puntuales en zonas sin activos.</div>
+        </div>
+        <span class="shop-tag optional">Solo labios</span>
+      </label>
+
+      <label class="shop-item" data-essential="true">
+        <input type="checkbox" class="shop-check" data-prod="spf_upgrade" checked>
+        <div class="shop-content">
+          <div class="shop-name">LRP Anthelios Clear Skin Dry Touch SPF 60 <span class="badge badge-sage">✓ Recibido · v19</span></div>
+          <div class="shop-desc">Reemplaza al Skin1004. Cell-Ox Shield — filtros fotostables, oil-free, no comedogénico. Esencial con Epiduo activo (adapaleno aumenta fotosensibilidad). Recibido vía Amazon. ¼ cucharadita mínimo, cara + orejas + cuello. Reaplicar cada 2h en sol directo.</div>
+        </div>
+        <span class="shop-tag essential">Activo</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="vitc">
+        <div class="shop-content">
+          <div class="shop-name">Vitamina C Estabilizada — SAP 10% o THDA 10% <span class="badge badge-red">Prioridad #2</span></div>
+          <div class="shop-desc">Antioxidante AM antes de niacinamida · Sodium Ascorbyl Phosphate 10% (gentil) o Tetrahexyldecyl Ascorbate 10% (estable para piel grasa) · The Ordinary o Geek &amp; Gorgeous</div>
+        </div>
+        <span class="shop-tag recommended">Recomendado</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="niacin5">
+        <div class="shop-content">
+          <div class="shop-name">Niacinamida 4–5% (sin DMI) <span class="badge badge-teal">Al terminar el 10%</span></div>
+          <div class="shop-desc">La concentración óptima clínica · Mejor tolerancia, igual o mayor eficacia · Geek &amp; Gorgeous, Paula's Choice, o Naturium</div>
+        </div>
+        <span class="shop-tag recommended">Al recomprar</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="azelaic">
+        <div class="shop-content">
+          <div class="shop-name">Ácido Azelaico 15% (Finacea/Skinoren) o 10% TO <span class="badge badge-teal">Sem 6+</span></div>
+          <div class="shop-desc">Para PIH · Inhibe tirosinasa · Compatible con adapaleno · Finacea/Skinoren con receta · The Ordinary 10% es la opción OTC · También útil para PFB: anti-queratinizante + antimicrobiano en pápulas de pelo encarnado</div>
+        </div>
+        <span class="shop-tag recommended">Sem 6+</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="sa2_facial">
+        <div class="shop-content">
+          <div class="shop-name">SA 2% Leave-On Toner Facial <span class="badge badge-blue">PFB · Noches descanso</span></div>
+          <div class="shop-desc">The Ordinary Salicylic Acid 2% Solution o Paula's Choice 2% BHA Liquid · Aplicar 2–3 noches de descanso del Epiduo, una vez la barrera tolere 3+ noches de Epiduo/semana · Mecanismo más directo que el adapaleno para PFB: penetra el canal folicular lipofílicamente · No usar la misma noche que Epiduo</div>
+        </div>
+        <span class="shop-tag recommended">Noches PFB</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="spf_tinted">
+        <div class="shop-content">
+          <div class="shop-name">SPF Tintado con Óxidos de Hierro <span class="badge badge-teal">Luz visible</span></div>
+          <div class="shop-desc">~30% menos recurrencia de PIH vs SPF sin tintar · ISDIN Fusion Water Color SPF50+ · LRP Anthelios UV-Mune 400 Tone-Up · Vichy Capital Soleil UV-Age Daily tintada</div>
+        </div>
+        <span class="shop-tag recommended">Recomendado</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="lip_spf">
+        <div class="shop-content">
+          <div class="shop-name">SPF Labios — ISDIN o EltaMD</div>
+          <div class="shop-desc">Punto ciego frecuente para PIH y cáncer · ISDIN SPF 50 Lip Stick o EltaMD UV Lip Balm SPF 36 · Días de playa</div>
+        </div>
+        <span class="shop-tag optional">Para playa</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════ -->
+  <!-- CUERPO                                        -->
+  <!-- ════════════════════════════════════════════ -->
+  <div class="shop-cat" data-cat="cuerpo">
+    <div class="shop-cat-header">
+      <div class="shop-cat-title"><span class="icon">🚿</span>Cuerpo</div>
+      <div class="shop-cat-meta">Rutina corporal + KP/PIH</div>
+    </div>
+    <div class="shop-list">
+
+      <label class="shop-item" data-essential="true">
+        <input type="checkbox" class="shop-check" data-prod="bravo_spf" checked>
+        <div class="shop-content">
+          <div class="shop-name">Bravo SPF 50+ Spray Transparente (España)</div>
+          <div class="shop-desc">El mejor SPF del inventario · Tinosorb S + triazinas · Cuerpo + playa · Frotar siempre · Mínimo 30ml para cuerpo completo</div>
+        </div>
+        <span class="shop-tag essential">Esencial</span>
+      </label>
+
+      <label class="shop-item" data-essential="true">
+        <input type="checkbox" class="shop-check" data-prod="cerave_sa_wash" checked>
+        <div class="shop-content">
+          <div class="shop-name">CeraVe SA Body Wash (Ácido Salicílico 2%) <span class="badge badge-sage">✓ Recibido (×2)</span></div>
+          <div class="shop-desc">Post-gym en muslos, piernas y zonas de fricción · 60–90 seg de contacto · Previene foliculitis mecánica por sudor + oclusión · Apoya KP en muslos/nalgas · SA penetra el canal folicular — útil para PFB corporal si hay zonas afeitadas</div>
+        </div>
+        <span class="shop-tag essential">Activo</span>
+      </label>
+
+      <label class="shop-item" data-essential="true">
+        <input type="checkbox" class="shop-check" data-prod="cerave_lotion" checked>
+        <div class="shop-content">
+          <div class="shop-name">CeraVe Body Lotion sin fragancia</div>
+          <div class="shop-desc">Zona superior (pecho, espalda, hombros, cuello) · Días de descanso del activo en muslos/nalgas · Ceramidas + HA + glycerin</div>
+        </div>
+        <span class="shop-tag essential">Esencial</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="cerave_dml" checked>
+        <div class="shop-content">
+          <div class="shop-name">CeraVe Daily Moisturizing Lotion — Value Size 19oz <span class="badge badge-sage">✓ Recibido</span></div>
+          <div class="shop-desc">Ceramidas + HA · Humectante corporal diario para pecho, espalda, hombros, cuello y piernas · Ligero, absorción rápida · Ideal para clima tropical · No usar en cara como sustituto del Aquagel.</div>
+        </div>
+        <span class="shop-tag essential">Activo</span>
+      </label>
+
+      <label class="shop-item" data-essential="true">
+        <input type="checkbox" class="shop-check" data-prod="borocanfor" checked>
+        <div class="shop-content">
+          <div class="shop-name">Borocanfor Cool — Polvo Antiséptico</div>
+          <div class="shop-desc">Pies diario post-ducha · Entre dedos y planta · Antes de calcetines · Esencial en clima caribeño</div>
+        </div>
+        <span class="shop-tag essential">Esencial</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="dove_antitr" checked>
+        <div class="shop-content">
+          <div class="shop-name">Dove Men+Care Antitranspirante 72H</div>
+          <div class="shop-desc">Axilas diario · Extra Fresh · Si hay hiperpigmentación axilar, cambiar a Sensitive sin fragancia</div>
+        </div>
+        <span class="shop-tag essential">Diario</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="nuvel" checked>
+        <div class="shop-content">
+          <div class="shop-name">Nuvel Manos Hidratadas (Argán)</div>
+          <div class="shop-desc">Manos · Después de la rutina facial AM · Argán 0/5 comedogénico · Lavar manos antes de tocar la cara con Epiduo</div>
+        </div>
+        <span class="shop-tag essential">Manos</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="bbw_creams" checked>
+        <div class="shop-content">
+          <div class="shop-name">Bath &amp; Body Works (Deep Ocean / After Dark)</div>
+          <div class="shop-desc">Acné corporal descartado — comedogenicidad ya no es limitante para el torso. Puede usarse en pecho, espalda, hombros, brazos, piernas. Evitar: zonas recién afeitadas/irritadas por PFB, y no aplicar en cuello superior donde haya transferencia directa a cara. Riesgo de alergia a fragancias (&lt;2% población sin historial previo) — suspender ante cualquier dermatitis localizada. Elegir una sola fragancia.</div>
+        </div>
+        <span class="shop-tag optional">Cuerpo general</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="ht_50" checked>
+        <div class="shop-content">
+          <div class="shop-name">Hawaiian Tropic Ozono SPF 50+ (nueva)</div>
+          <div class="shop-desc">Backup #3 · Sin oxybenzone · Reemplazar la botella anualmente (octocrylene→benzophenone)</div>
+        </div>
+        <span class="shop-tag optional">Backup</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="nivea_sun" checked>
+        <div class="shop-content">
+          <div class="shop-name">Nivea Sun Protección &amp; Hidratación FPS 50+</div>
+          <div class="shop-desc">Backup #2 · Sin octinoxato/oxibenzona · Posiblemente con Tinosorb M · Solo cuerpo, no cara</div>
+        </div>
+        <span class="shop-tag optional">Backup</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="nivea_soft" checked>
+        <div class="shop-content">
+          <div class="shop-name">Nivea Soft Milk 48h Karité</div>
+          <div class="shop-desc">Acné corporal descartado — isopropyl palmitate (4/5) ya no es limitante para el torso. Puede usarse en torso, brazos, piernas. No aplicar en zonas activamente afeitadas o con PFB irritado. Verificar INCI completo cuando sea posible.</div>
+        </div>
+        <span class="shop-tag optional">Cuerpo general</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="dove_wash" checked>
+        <div class="shop-content">
+          <div class="shop-name">Dove Men+Care Body Wash Extra Fresh</div>
+          <div class="shop-desc">Terminar lo que tienes · Reemplazar con CeraVe Hydrating Cleanser cuando se acabe</div>
+        </div>
+        <span class="shop-tag replace">Terminar</span>
+      </label>
+
+      <label class="shop-item" data-essential="true">
+        <input type="checkbox" class="shop-check" data-prod="cerave_sa_lotion" checked>
+        <div class="shop-content">
+          <div class="shop-name">CeraVe SA Body Lotion <span class="badge badge-sage">✓ Adquirida</span></div>
+          <div class="shop-desc">Ácido salicílico + láctico · 3x/semana en muslos y nalgas (Lun / Mié / Vie) · Piel húmeda post-ducha · El pilar del protocolo KP/PIH</div>
+        </div>
+        <span class="shop-tag essential">Esencial</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="rash_guard">
+        <div class="shop-content">
+          <div class="shop-name">Camisa UPF 50 / Rash Guard + Sombrero ala ancha</div>
+          <div class="shop-desc">Más protección que cualquier sunscreen · Días de playa obligatorio · Decathlon, Amazon</div>
+        </div>
+        <span class="shop-tag recommended">Para playa</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════ -->
+  <!-- CABELLO                                       -->
+  <!-- ════════════════════════════════════════════ -->
+  <div class="shop-cat" data-cat="cabello">
+    <div class="shop-cat-header">
+      <div class="shop-cat-title"><span class="icon">💈</span>Cabello</div>
+      <div class="shop-cat-meta">Pelo 3C/4A · Rizo grueso</div>
+    </div>
+    <div class="shop-list">
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="garnier_curl" checked>
+        <div class="shop-content">
+          <div class="shop-name">Garnier Fructis Curl Air Dry Cream</div>
+          <div class="shop-desc">Crema de estilizado leave-in · Aplicar en pelo húmedo · Clarificar 1x/mes (contiene Paraffinum Liquidum)</div>
+        </div>
+        <span class="shop-tag essential">Continuar</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="rolda" checked>
+        <div class="shop-content">
+          <div class="shop-name">Rolda Hair Molding Cream White</div>
+          <div class="shop-desc">Solo estilos estructurados, slick back, fade · No para wash-and-go natural</div>
+        </div>
+        <span class="shop-tag optional">Estilos</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="tresemme" checked>
+        <div class="shop-content">
+          <div class="shop-name">TRESemmé Rich Moisture Conditioner</div>
+          <div class="shop-desc">Acondicionador de enjuague · Usar el frasco · No recomprar — upgrade al terminar</div>
+        </div>
+        <span class="shop-tag replace">Terminar</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="dove_2in1" checked>
+        <div class="shop-content">
+          <div class="shop-name">Dove Men+Care 2-in-1 Shampoo+Conditioner</div>
+          <div class="shop-desc">Inadecuado para tipo 4 · Reemplazado por Cantu Cream Shampoo + Cantu Conditioner · Terminar o descartar</div>
+        </div>
+        <span class="shop-tag replace">Reemplazado</span>
+      </label>
+
+      <!-- YA TIENES -->
+      <label class="shop-item" data-essential="true">
+        <input type="checkbox" class="shop-check" data-prod="cantu_shampoo" checked>
+        <div class="shop-content">
+          <div class="shop-name">Cantu Shea Butter Moisturizing Cream Shampoo <span class="badge badge-sage">✓ Adquirido (×2)</span></div>
+          <div class="shop-desc">Sulfate-free · Reemplaza el Dove 2-in-1 definitivamente · Cuero cabelludo con masaje suave · 1x/mes usar clarificador para remover buildup</div>
+        </div>
+        <span class="shop-tag essential">Activo</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="deep_cond" checked>
+        <div class="shop-content">
+          <div class="shop-name">Cantu Shea Butter Deep Treatment Masque <span class="badge badge-sage">✓ Adquirida (×2)</span></div>
+          <div class="shop-desc">1x/semana en día de lavado · Pelo mojado post-shampoo · Gorro de ducha 15–30 min · El paso que completó tu rutina capilar</div>
+        </div>
+        <span class="shop-tag essential">Semanal</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="cantu_cond" checked>
+        <div class="shop-content">
+          <div class="shop-name">Cantu Shea Butter Moisturizing Rinse Out Conditioner <span class="badge badge-sage">✓ Recibido</span></div>
+          <div class="shop-desc">Tu acondicionador activo · Reemplaza el TRESemmé · Medios a puntas, nunca en raíz · 3–5 min antes de enjuagar · Sin siliconas · Ultra-moisturizing con manteca de karité pura</div>
+        </div>
+        <span class="shop-tag essential">Activo</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="clarifying">
+        <div class="shop-content">
+          <div class="shop-name">Shampoo Clarificador (1x/mes)</div>
+          <div class="shop-desc">Para remover buildup del aceite mineral del Garnier Curl Cream · Neutrogena Anti-Residue · Suave Naturals</div>
+        </div>
+        <span class="shop-tag recommended">1x/mes</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="eco_styler" checked>
+        <div class="shop-content">
+          <div class="shop-name">Eco Styler Gel Aceite de Oliva <span class="badge badge-sage">✓ Adquirido</span></div>
+          <div class="shop-desc">Capa fina sobre la crema Garnier en húmedo · Sella el rizo y bloquea la humedad tropical · Anti-frizz definitivo en RD</div>
+        </div>
+        <span class="shop-tag optional">Estilizado</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="silk_pillow">
+        <div class="shop-content">
+          <div class="shop-name">Funda de Almohada de Seda o Raso</div>
+          <div class="shop-desc">Reduce frizz nocturno · Protege la piel del Epiduo · MercadoLibre o Amazon DR</div>
+        </div>
+        <span class="shop-tag recommended">Recomendado</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════ -->
+  <!-- AFEITADO                                       -->
+  <!-- ════════════════════════════════════════════ -->
+  <div class="shop-cat" data-cat="afeitado">
+    <div class="shop-cat-header">
+      <div class="shop-cat-title"><span class="icon">🪒</span>Afeitado — Cara + Cuerpo</div>
+      <div class="shop-cat-meta">Protocolo completo en la sección situacional</div>
+    </div>
+
+    <div class="shop-list">
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="oneblade" checked>
+        <div class="shop-content">
+          <div class="shop-name">Philips Norelco OneBlade</div>
+          <div class="shop-desc">Cuchilla flotante que corta al nivel de la piel sin retraer el pelo · Evita la penetración transfollicular · Cambiar cuchilla cada 4 meses</div>
+        </div>
+        <span class="shop-tag essential">Esencial PFB</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="proglide_gel" checked>
+        <div class="shop-content">
+          <div class="shop-name">Gillette ProGlide Gel (o gel sin fragancia)</div>
+          <div class="shop-desc">Lubricante opcional · En seco es óptimo, pero el gel es aceptable como alternativa</div>
+        </div>
+        <span class="shop-tag optional">Lubricante</span>
+      </label>
+
+      <label class="shop-item">
+        <input type="checkbox" class="shop-check" data-prod="sa2_toner">
+        <div class="shop-content">
+          <div class="shop-name">SA 2% Leave-On Toner <span class="badge badge-red">Prioridad PFB</span></div>
+          <div class="shop-desc">The Ordinary Salicylic Acid 2% o Paula's Choice 2% BHA · En noches de descanso del Epiduo (2–3x/semana) · No usar la misma noche que el Epiduo</div>
+        </div>
+        <span class="shop-tag recommended">Noches PFB</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="callout info" style="margin-top:var(--sp-6);">
+    <span class="callout-icon">💡</span>
+    <div class="callout-body">
+      <div class="callout-title">Cómo funciona este sistema</div>
+      <p>Cada producto que <strong>desmarques</strong> aparecerá resaltado con <span style="color:var(--c-terra);font-weight:700;">⚠ subrayado en naranja</span> dentro de las rutinas y protocolos. Así sabes inmediatamente qué te falta para ejecutar cada paso. Tu progreso se guarda en este navegador — si abres el archivo en otro dispositivo, vas a tener que volver a marcar.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SECCIÓN SITUACIONAL — PROTOCOLOS ESPECIALES      -->
+<!-- ══════════════════════════════════════════════════ -->
+<section class="page page-break" id="rutina-situacional" aria-labelledby="sec-situacional-title">
+  <div class="section-header">
+    <div class="section-num" style="background:var(--c-blue);color:white;">⚡</div>
+    <h2 class="section-title" id="sec-situacional-title"><span>Fuera de la Rutina Diaria</span>Protocolos Situacionales</h2>
+  </div>
+
+  <p style="font-size:13px;color:var(--c-text-2);margin-bottom:var(--sp-6);line-height:1.65;max-width:65ch;">Protocolos para contextos específicos — no son parte de la rutina diaria.</p>
+
+  <!-- ── AFEITADO ─────────────────────────────────── -->
+  <div class="routine-hdr" style="margin-bottom:var(--sp-4);">
+    <div class="routine-icon">🪒</div>
+    <div>
+      <div class="routine-label">Protocolo de Afeitado — Cara + Cuerpo</div>
+      <div class="routine-sub">Cara semanal · Cuerpo cada 2 meses (axilas, área púbica, glúteos) · OneBlade en ambos</div>
+    </div>
+  </div>
+
+  <!-- AFEITADO FACIAL -->
+  <div class="routine-hdr" style="margin-bottom:var(--sp-3);margin-top:var(--sp-5);">
+    <div class="routine-icon">👤</div>
+    <div>
+      <div class="routine-label">Cara — Semanal o bisemanal</div>
+    </div>
+  </div>
+
+  <div class="steps reveal-stagger" style="margin-bottom:var(--sp-6);">
+    <div class="step" style="border-color:var(--c-blue-tint);background:var(--c-blue-tint);">
+      <div class="step-n" style="background:var(--c-blue);color:white;">1</div>
+      <div class="step-body">
+        <div class="step-name">Timing — Mañana, nunca el mismo día del Epiduo</div>
+        <div class="step-desc">Afeita por la mañana — el Epiduo de la noche ya se absorbió. Si afeitas de noche, espera mínimo 1h antes del Epiduo. Nunca afeitar y aplicar Epiduo en la misma sesión.</div>
+        <span class="tag tag-keep">AM ideal · 1h mínimo si PM · Nunca simultáneo</span>
+      </div>
+    </div>
+    <div class="step" style="border-color:var(--c-blue-tint);background:var(--c-blue-tint);">
+      <div class="step-n" style="background:var(--c-blue);color:white;">2</div>
+      <div class="step-body">
+        <div class="step-name">Preparación — Lavar y ablandar</div>
+        <div class="step-desc"><span class="prod-ref" data-prod="cerave_foam">CeraVe Foaming Cleanser</span>, 60 seg, agua tibia. Secar con toquecitos. Esperar 1–2 min.</div>
+      </div>
+    </div>
+    <div class="step" style="border-color:var(--c-blue-tint);background:var(--c-blue-tint);">
+      <div class="step-n" style="background:var(--c-blue);color:white;">3</div>
+      <div class="step-body">
+        <div class="step-name">El afeitado — <span class="prod-ref" data-prod="oneblade">OneBlade</span> en seco</div>
+        <div class="step-desc">A favor del pelo siempre. Una pasada por zona. <strong>Sin estirar la piel</strong> — el estiramiento hace que el pelo se retraiga y al crecer perfore el folículo. Movimientos cortos, sin presión. Si prefieres gel: capa fina de <span class="prod-ref" data-prod="proglide_gel">ProGlide</span>.</div>
+        <span class="tag tag-keep">A favor del pelo · Una pasada · Sin estirar</span>
+      </div>
+    </div>
+    <div class="step" style="border-color:var(--c-blue-tint);background:var(--c-blue-tint);">
+      <div class="step-n" style="background:var(--c-blue);color:white;">4</div>
+      <div class="step-body">
+        <div class="step-name">Post-afeitado</div>
+        <div class="step-desc">Agua fría · pat seco · esperar 15–30 min · continuar rutina AM (<span class="prod-ref" data-prod="aquagel">Aquagel</span> → Niacinamida → SPF). Sin alcohol, sin fragancia.</div>
+        <span class="tag tag-keep">Agua fría · 15 min espera · No alcohol</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- AFEITADO CORPORAL -->
+  <div class="routine-hdr" style="margin-bottom:var(--sp-3);margin-top:var(--sp-5);">
+    <div class="routine-icon">🧴</div>
+    <div>
+      <div class="routine-label">Cuerpo — Cada 2 meses (axilas, área púbica, glúteos/ano)</div>
+    </div>
+  </div>
+
+  <div class="callout" style="background:var(--c-gold-tint);border-left:3px solid var(--c-gold);margin-bottom:var(--sp-4);">
+    <span class="callout-icon">⚠️</span>
+    <div class="callout-body">
+      <div class="callout-title" style="color:var(--c-gold);">Zonas sensibles — Reglas diferentes</div>
+      <p>El área púbica y glúteos/perianal son zonas de mayor riesgo de foliculitis post-afeitado (ropa interior + sudor + calor). Misma navaja OneBlade pero técnica más conservadora: dejar más largo, ducha previa obligatoria, nunca en seco.</p>
+    </div>
+  </div>
+
+  <div class="steps reveal-stagger" style="margin-bottom:var(--sp-6);">
+    <div class="step" style="border-color:var(--c-blue-tint);background:var(--c-blue-tint);">
+      <div class="step-n" style="background:var(--c-blue);color:white;">1</div>
+      <div class="step-body">
+        <div class="step-name">Pre — Ducha de 5–10 min con agua tibia</div>
+        <div class="step-desc">El pelo grueso del cuerpo necesita más hidratación que el facial. Lavar las zonas con <span class="prod-ref" data-prod="cerave_sa_wash">CeraVe SA Body Wash</span> (60–90 seg de contacto).</div>
+        <span class="tag tag-keep">5–10 min ducha tibia · CeraVe SA en las zonas</span>
+      </div>
+    </div>
+    <div class="step" style="border-color:var(--c-blue-tint);background:var(--c-blue-tint);">
+      <div class="step-n" style="background:var(--c-blue);color:white;">2</div>
+      <div class="step-body">
+        <div class="step-name">Recortar primero — Si el pelo está largo</div>
+        <div class="step-desc">Si el pelo está largo (2 meses completos), recortar primero con peine de longitud media en la OneBlade. Luego pasar sin peine. Cortar pelo largo directamente sin peine atasca la cuchilla.</div>
+      </div>
+    </div>
+    <div class="step" style="border-color:var(--c-blue-tint);background:var(--c-blue-tint);">
+      <div class="step-n" style="background:var(--c-blue);color:white;">3</div>
+      <div class="step-body">
+        <div class="step-name">El afeitado — Con gel, nunca en seco</div>
+        <div class="step-desc"><strong>Siempre con gel</strong> (<span class="prod-ref" data-prod="proglide_gel">ProGlide</span> o el limpiador CeraVe como espuma) — la piel del área púbica y perianal es fina y reactiva. A favor del pelo, una pasada, sin estirar.<br><br><strong>Por zona:</strong><br>• <strong>Axilas:</strong> el pelo crece en múltiples direcciones — pasar el dedo primero para identificar. Pasadas cortas, una por dirección, brazo en alto.<br>• <strong>Área púbica:</strong> estirar ligeramente solo el mons pubis. Nunca estirar genitales. Base del pene: agua + gel abundante, sin peine, movimientos muy cortos hacia abajo.<br>• <strong>Glúteos/perianal:</strong> espejo o agachado. Hidratación máxima. Pasadas muy cortas hacia afuera. Si no llegas bien, no fuerces — no vale la pena cortarse.</div>
+        <span class="tag tag-keep">Siempre con gel · A favor del pelo · Pasadas cortas</span>
+      </div>
+    </div>
+    <div class="step" style="border-color:var(--c-blue-tint);background:var(--c-blue-tint);">
+      <div class="step-n" style="background:var(--c-blue);color:white;">4</div>
+      <div class="step-body">
+        <div class="step-name">Post — Enjuague frío + humectante sin fragancia</div>
+        <div class="step-desc">Agua fría sobre las zonas. Pat seco con toalla limpia. <span class="prod-ref" data-prod="cerave_dml">CeraVe Daily Moisturizing Lotion</span> en piel húmeda. <strong>Sin desodorante en axilas las primeras 12h</strong> — el alcohol quema y agrava la PFB. Nada de fragancia en púbica o perianal.</div>
+        <span class="tag tag-keep">Agua fría · CeraVe Lotion · Sin desodorante 12h en axilas</span>
+      </div>
+    </div>
+    <div class="step" style="border-color:var(--c-blue-tint);background:var(--c-blue-tint);">
+      <div class="step-n" style="background:var(--c-blue);color:white;">5</div>
+      <div class="step-body">
+        <div class="step-name">Mantenimiento entre afeitados</div>
+        <div class="step-desc">Los 2 meses entre afeitados son donde se previene la PFB corporal: <span class="prod-ref" data-prod="cerave_sa_wash">CeraVe SA Body Wash</span> en estas zonas 2–3x/sem (60–90 seg). Ropa interior holgada y transpirable.</div>
+        <span class="tag tag-keep">SA Body Wash 2–3x/sem · Ropa transpirable</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MANTENIMIENTO ONEBLADE -->
+  <div class="callout warn" style="margin-bottom:var(--sp-5);">
+    <span class="callout-icon">🔧</span>
+    <div class="callout-body">
+      <div class="callout-title">Mantenimiento del OneBlade — crítico para PFB</div>
+      <p>Cambiar cada cuchilla cada 4 meses de uso regular. Una cuchilla gastada tira del pelo en vez de cortarlo y empeora la PFB. La cuchilla de cuerpo dura más en calendario (1 uso cada 2 meses) pero igual cambiarla cada 4 meses por desgaste y oxidación. Enjuagar bajo agua corriente post-uso, sin frotar. Guardar con protector.</p>
+    </div>
+  </div>
+
+  <!-- ── GYM ─────────────────────────────────────── -->
+  <div class="divider"></div>
+  <div class="routine-hdr" style="margin-bottom:var(--sp-4);">
+    <div class="routine-icon">🏋️</div>
+    <div>
+      <div class="routine-label">Protocolo del Gym — Antes, Durante y Después</div>
+      <div class="routine-sub">El sudor + C. acnes + ropa = brotes · Sauna incluido · Cuerpo + cabello post-entreno</div>
+    </div>
+  </div>
+
+  <!-- Bolso del gym -->
+  <div class="callout" style="background:var(--c-blue-tint);border-left:3px solid var(--c-blue);margin-bottom:var(--sp-5);">
+    <span class="callout-icon">🎒</span>
+    <div class="callout-body">
+      <div class="callout-title" style="color:var(--c-blue);">Qué llevar siempre en el bolso del gym</div>
+      <p>
+        <strong>🔴 Obligatorios (sin estos no vayas):</strong><br>
+        <span class="prod-ref" data-prod="cerave_sa_wash">CeraVe SA Body Wash</span> — ducha post-entreno/sauna en cuerpo completo · 60–90 seg de contacto.<br>
+        <span class="prod-ref" data-prod="borocanfor">Borocanfor Cool</span> — post-secado en pies, entre los dedos. Vestuario + sauna = zona de alto riesgo de tinea pedis.<br>
+        <span class="prod-ref" data-prod="dove_antitr">Dove Antitranspirante 72H</span> — aplicar <em>antes</em> del entreno, no después. Siempre en el bolso.<br><br>
+        <strong>🟡 Llevar si puedes:</strong><br>
+        <span class="prod-ref" data-prod="cerave_dml">CeraVe Daily Moisturizing Lotion</span> — humectante corporal post-ducha en piel todavía húmeda.<br>
+        <span class="prod-ref" data-prod="nuvel">Nuvel Manos Argán</span> — manos antes de salir del vestuario.<br>
+        <span class="prod-ref" data-prod="cantu_shampoo">Cantu Shampoo</span> + <span class="prod-ref" data-prod="cantu_cond">Cantu Conditioner</span> — en los días de lavado de pelo (2–3×/semana). El sauna y el sudor son razones más que suficientes para lavar ese día.<br>
+        <span class="prod-ref" data-prod="garnier_curl">Garnier Curl Cream</span> — estilizar en húmedo post-ducha del gym, antes de salir. Nunca dejar secar sin producto en pelo tipo 4.
+      </p>
+    </div>
+  </div>
+
+  <div class="steps reveal-stagger" style="margin-bottom:var(--sp-6);">
+    <div class="step" style="border-color:var(--c-blue-tint);background:var(--c-blue-tint);">
+      <div class="step-n" style="background:var(--c-blue);color:white;">A</div>
+      <div class="step-body">
+        <div class="step-name">Antes del Entreno — No Epiduo Pre-Gym</div>
+        <div class="step-desc"><strong>AM:</strong> rutina facial normal antes del gym (incluyendo SPF). No Epiduo antes — el sudor + calor aumentan la irritación del BPO. <strong>PM:</strong> la rutina facial nocturna va DESPUÉS de ducharte post-gym. Aplica desodorante (<span class="prod-ref" data-prod="dove_antitr">Dove Antitransp.</span>) antes del entreno siempre.</div>
+        <span class="tag tag-keep">Epiduo siempre POST-gym, nunca antes · AM routine antes del gym está bien</span>
+      </div>
+    </div>
+    <div class="step" style="border-color:var(--c-blue-tint);background:var(--c-blue-tint);">
+      <div class="step-n" style="background:var(--c-blue);color:white;">B</div>
+      <div class="step-body">
+        <div class="step-name">Post-Gym (≤30 min) — Ducha Obligatoria · Cuerpo + Pelo</div>
+        <div class="step-desc">Ducharse en menos de 30 min post-entreno — sudor + calor = C. acnes. Agua tibia.<br><strong>Cuerpo:</strong> <span class="prod-ref" data-prod="cerave_sa_wash">CeraVe SA Body Wash</span> en espalda, pecho, hombros, muslos y nalgas · 60–90 seg de contacto.<br><strong>Pelo (días de lavado):</strong> <span class="prod-ref" data-prod="cantu_shampoo">Cantu Shampoo</span> en cuero cabelludo · <span class="prod-ref" data-prod="cantu_cond">Cantu Conditioner</span> medios a puntas, 3–5 min. Sauna o entreno intenso cuentan como día de lavado.</div>
+        <span class="tag tag-keep">30 min max post-entreno · CeraVe SA en cuerpo completo · Cantu en días de lavado</span>
+      </div>
+    </div>
+    <div class="step" style="border-color:var(--c-blue-tint);background:var(--c-blue-tint);">
+      <div class="step-n" style="background:var(--c-blue);color:white;">C</div>
+      <div class="step-body">
+        <div class="step-name">Post-Ducha — Cuerpo, Pies y Cabello (en orden)</div>
+        <div class="step-desc">Secar bien (especialmente pliegues). Aplicar en este orden: (1) <span class="prod-ref" data-prod="borocanfor">Borocanfor</span> en pies antes de calcetines · (2) <span class="prod-ref" data-prod="dove_antitr">Dove Antitranspirante</span> en axilas · (3) <span class="prod-ref" data-prod="cerave_dml">CeraVe Daily Moisturizing Lotion</span> en cuerpo húmedo · (4) <span class="prod-ref" data-prod="nuvel">Nuvel Manos</span> · (5) <span class="prod-ref" data-prod="garnier_curl">Garnier Curl Cream</span> en pelo húmedo, scrunch suave, no tocar mientras seca. Si es de noche: esperar 15–30 min antes del Epiduo facial. Lavar la ropa deportiva después de cada uso.</div>
+        <span class="tag tag-keep">Borocanfor → Antitranspirante → Loción en húmedo → Manos → Curl Cream en pelo húmedo</span>
+      </div>
+    </div>
+    <div class="step" style="border-color:var(--c-blue-tint);background:var(--c-blue-tint);">
+      <div class="step-n" style="background:var(--c-blue);color:white;">D</div>
+      <div class="step-body">
+        <div class="step-name">Sauna de Vapor — Reglas Diferentes</div>
+        <div class="step-desc">El calor del sauna aumenta la penetración de todo lo aplicado. <strong>Entrar limpio, sin productos en cara ni pelo</strong>. Agua sola en la cara antes de entrar está bien. Post-sauna: ducha tibia · acondicionador en la ducha si es día de lavado · Curl Cream al salir. Esperar 30 min antes de la rutina facial nocturna. <strong>Saltar el Epiduo</strong> si el sauna fue intenso — barrera más permeable. Solo <span class="prod-ref" data-prod="cerave_moist">CeraVe Moisturizing Cream</span> esa noche.</div>
+        <span class="tag tag-caution">Entrar limpio sin productos (cara ni pelo) · Acondicionador post-sauna en ducha · 30 min antes del Epiduo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PLAYA / SOL ──────────────────────────────── -->
+  <div class="divider"></div>
+  <div class="routine-hdr" style="margin-bottom:var(--sp-4);">
+    <div class="routine-icon">🏖️</div>
+    <div>
+      <div class="routine-label">Playa / Día Soleado Prolongado</div>
+      <div class="routine-sub">UVI 11–12 en la RD no perdona · SPF es no-negociable con PIH activo</div>
+    </div>
+  </div>
+
+  <div class="steps reveal-stagger" style="margin-bottom:var(--sp-6);">
+    <div class="step" style="border-color:var(--c-blue-tint);background:var(--c-blue-tint);">
+      <div class="step-n" style="background:var(--c-blue);color:white;">1</div>
+      <div class="step-body">
+        <div class="step-name">20–30 Min Antes — Capa de Protección</div>
+        <div class="step-desc"><strong>Cuerpo:</strong> <span class="prod-ref" data-prod="bravo_spf">Bravo SPF 50+ Spray</span> · mínimo 30ml (6–8 bombadas) · frotar siempre. Aplicar antes de vestirse para llegar a zonas que quedarán bajo la ropa.<br><strong>Cara:</strong> SPF facial por separado. Orejas, cuello, borde del cabello. Nunca el spray Bravo en la cara directamente.<br><strong>Regla:</strong> no aplicar humectante corporal ANTES del SPF — diluye la película.</div>
+        <span class="tag tag-keep">30ml Bravo en cuerpo · SPF facial separado · Frotar siempre · No cream antes del SPF</span>
+      </div>
+    </div>
+    <div class="step" style="border-color:var(--c-blue-tint);background:var(--c-blue-tint);">
+      <div class="step-n" style="background:var(--c-blue);color:white;">2</div>
+      <div class="step-body">
+        <div class="step-name">Durante — Reaplicación Sin Excusas</div>
+        <div class="step-desc">Cada 2 horas en sol directo — el reloj empieza cuando llegas al sol. Reaplicar después de cada salida del agua. "Water resistant" = 40–80 min activos en agua, no más.<br><strong>Jerarquía corporal:</strong> <span class="prod-ref" data-prod="bravo_spf">Bravo</span> &gt; <span class="prod-ref" data-prod="nivea_sun">Nivea Sun 50+</span> &gt; <span class="prod-ref" data-prod="ht_50">Hawaiian Tropic 50+</span>. El Hawaiian Tropic SPF 80: descartar (contiene oxybenzone).</div>
+        <span class="tag tag-keep">Cada 2h · Cada vez que salgas del agua · Jerarquía: Bravo &gt; Nivea Sun &gt; H. Tropic 50+</span>
+      </div>
+    </div>
+    <div class="step" style="border-color:var(--c-blue-tint);background:var(--c-blue-tint);">
+      <div class="step-n" style="background:var(--c-blue);color:white;">3</div>
+      <div class="step-body">
+        <div class="step-name">Post-Playa — Recovery</div>
+        <div class="step-desc">Ducha tibia para remover salitre, cloro y SPF. Si el cabello estuvo expuesto al salitre, día de lavado de pelo (el sal reseca mucho el tipo 4). Si la piel estuvo mucho al sol: Aloe vera 99% en zonas expuestas. <strong>La noche post-playa es de descanso</strong> — solo <span class="prod-ref" data-prod="cerave_moist">CeraVe Cream</span>, sin <span class="prod-ref" data-prod="epiduo">Epiduo</span>.</div>
+        <span class="tag tag-keep">Ducha con shampoo · Aloe vera post-sol · Noche de descanso si mucho sol · No Epiduo esa noche</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TABLA DE REFERENCIA RÁPIDA ─────────────── -->
+  <div class="callout info">
+    <span class="callout-icon">📋</span>
+    <div class="callout-body">
+      <div class="callout-title">Referencia rápida — ¿Qué aplico y cuándo?</div>
+      <p>
+        <strong>Gym AM:</strong> Rutina AM completa → gym → ≤30 min post → ducha (<span class="prod-ref" data-prod="cerave_sa_wash">CeraVe SA</span> cuerpo completo + <span class="prod-ref" data-prod="cantu_shampoo">Cantu Shampoo/Cond</span> si es día de lavado) → Borocanfor pies → Loción cuerpo húmedo → <span class="prod-ref" data-prod="garnier_curl">Curl Cream</span> en pelo húmedo.<br>
+        <strong>Gym PM:</strong> Gym → ducha (ídem AM) → esperar 30 min → rutina PM facial (con o sin <span class="prod-ref" data-prod="epiduo">Epiduo</span>).<br>
+        <strong>Sauna:</strong> Cara + pelo limpios sin ningún producto → sauna → ducha tibia (acondicionador en ducha si es día de lavado) → Borocanfor → Loción → Curl Cream → 30 min espera → rutina facial (<span class="prod-ref" data-prod="epiduo">Epiduo</span> opcional esa noche).<br>
+        <strong>Afeitado AM:</strong> Lavar → <span class="prod-ref" data-prod="oneblade">OneBlade</span> seco → esperar 15 min → rutina AM normal.<br>
+        <strong>Afeitado PM:</strong> Lavar → <span class="prod-ref" data-prod="oneblade">OneBlade</span> seco → esperar 1h → <span class="prod-ref" data-prod="cerave_moist">CeraVe Cream</span> → <span class="prod-ref" data-prod="epiduo">Epiduo</span> (solo si la piel no está irritada).<br>
+        <strong>Playa:</strong> <span class="prod-ref" data-prod="bravo_spf">Bravo SPF</span> 30ml frotado → reaplica cada 2h → post-playa ducha + aloe → noche de descanso.
+      </p>
+    </div>
+  </div>
+
+</section>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- SECCIÓN CABELLO — PROTOCOLO CAPILAR TIPO 3C/4A   -->
+<!-- ══════════════════════════════════════════════════ -->
+<section class="page page-break" id="rutina-cabello" aria-labelledby="sec-pelo-mixto-tipo-3c-4a-rizo-gru-title">
+  <div class="section-header">
+    <div class="section-num" style="background:var(--c-terra);color:white;">💈</div>
+    <h2 class="section-title" id="sec-pelo-mixto-tipo-3c-4a-rizo-gru-title"><span>Protocolo Capilar</span>Pelo Mixto Tipo 3C / 4A — Rizo Grueso</h2>
+  </div>
+
+  <div class="callout info" style="margin-bottom:var(--sp-5);">
+    <span class="callout-icon">🧬</span>
+    <div class="callout-body">
+      <div class="callout-title">Tu perfil capilar: Tipo 3C / 4A — Rizo Grueso Mixto</div>
+      <p>Rizos apretados con hebra gruesa. Necesita mucha más hidratación que el pelo lacio. Propenso al frizz en clima húmedo. Esencial: sulfatos suaves o nulos, acondicionador profundo semanal, hidratación consistente.<br><br>
+      <strong>⚠️ No lavar diario:</strong> el rizo produce menos sebo por hebra, lavarlo todos los días reseca progresivamente y empeora el frizz. Que sea corto no cambia esto. Nueva frecuencia: <strong>2–3 lavados por semana, coordinados con el gym</strong>. Días intermedios: solo agua tibia + reactivar Curl Cream.</p>
+    </div>
+  </div>
+
+  <!-- PROTOCOLO CAPILAR -->
+  <div class="routine-hdr">
+    <div class="routine-icon">🚿</div>
+    <div>
+      <div class="routine-label">Protocolo Capilar — Días de Lavado (2–3x por semana)</div>
+      <div class="routine-sub">Coordinar con días de gym · Sauna y entreno intenso = día de lavado · Orden importa</div>
+    </div>
+  </div>
+
+  <!-- Calendario sugerido -->
+  <div class="callout" style="background:var(--c-teal-tint);border-left:3px solid var(--c-teal);margin-bottom:var(--sp-5);">
+    <span class="callout-icon">📅</span>
+    <div class="callout-body">
+      <div class="callout-title" style="color:var(--c-teal);">Cómo coordinar con el gym (4 días/sem)</div>
+      <p>Lavar 2–3 de los 4 días de gym — sauna y sudor cuentan como día de lavado. Días de gym sin lavar: enjuague con agua tibia + Curl Cream en húmedo al salir. Días sin gym sin lavar: refresh en seco.<br><strong>Ejemplo:</strong> Gym Lun/Mié/Vie/Sáb → lavar Lun + Mié + Vie · Refresh Sáb · Descanso Dom.</p>
+    </div>
+  </div>
+
+  <div class="steps reveal-stagger" style="margin-bottom:var(--sp-8);">
+
+    <div class="step" style="border-color:var(--c-terra-light);background:var(--c-terra-tint);">
+      <div class="step-n" style="background:var(--c-terra);color:white;">1</div>
+      <div class="step-body">
+        <div class="step-name">Shampoo Sulfate-Free — <span class="badge badge-sage">Ya tienes: Cantu Cream Shampoo ✓</span></div>
+        <div class="step-desc">Agua tibia. Enfocar en cuero cabelludo, no en puntas. Masajear con las yemas (no las uñas) en círculos suaves. Enjuagar bien. <strong>1x/mes:</strong> <span class="prod-ref" data-prod="clarifying">shampoo clarificador</span> (Neutrogena Anti-Residue) para remover buildup del Curl Cream.</div>
+        <span class="tag" style="background:var(--c-terra-tint);color:var(--c-terra);border:1px solid var(--c-terra-light);">Cuero cabelludo · Agua tibia · Masaje suave · Dove fuera</span>
+      </div>
+    </div>
+
+    <div class="step" style="border-color:var(--c-terra-light);background:var(--c-terra-tint);">
+      <div class="step-n" style="background:var(--c-terra);color:white;">2</div>
+      <div class="step-body">
+        <div class="step-name">Acondicionador — <span class="badge badge-sage">Ya tienes: Cantu Conditioner ✓</span></div>
+        <div class="step-desc">Aplicar de medios a puntas — nunca en la raíz. Dejar 3–5 min mínimo. En pelo tipo 4 el acondicionador es lo más importante de la rutina.</div>
+        <span class="tag" style="background:var(--c-terra-tint);color:var(--c-terra);border:1px solid var(--c-terra-light);">Medios a puntas · 3–5 min mínimo · Nunca en raíz · TRESemmé reemplazado</span>
+      </div>
+    </div>
+
+    <div class="step" style="border-color:var(--c-terra-light);background:var(--c-terra-tint);">
+      <div class="step-n" style="background:var(--c-terra);color:white;">★</div>
+      <div class="step-body">
+        <div class="step-name"><span class="prod-ref" data-prod="deep_cond">Cantu Shea Butter Deep Treatment Masque</span> <span class="badge badge-sage">✓ Ya tienes este producto</span></div>
+        <div class="step-desc">Hidratación profunda semanal — sin esto, ningún otro producto compensa la sequedad. Aplicar en pelo mojado post-shampoo, gorro de ducha, 15–30 min, enjuagar. 1x/semana en día de lavado.</div>
+        <span class="tag" style="background:var(--c-terra-tint);color:var(--c-terra);border:1px solid var(--c-terra-light);">1x/semana · Pelo mojado post-shampoo · 15–30 min · Gorro de ducha</span>
+      </div>
+    </div>
+
+    <div class="step" style="border-color:var(--c-terra-light);background:var(--c-terra-tint);">
+      <div class="step-n" style="background:var(--c-terra);color:white;">3</div>
+      <div class="step-body">
+        <div class="step-name">Estilizado en Húmedo — Método LOC (opcional para pelo corto)</div>
+        <div class="step-desc">Siempre sobre pelo húmedo, nunca seco. Tres opciones:<br><br>
+        <strong>A — Natural:</strong> <span class="prod-ref" data-prod="garnier_curl">Garnier Curl Cream</span> sobre pelo mojado, scrunch suave, secar al aire.<br>
+        <strong>B — Anti-frizz tropical (recomendada):</strong> Garnier Curl Cream → capa fina de <span class="prod-ref" data-prod="eco_styler">Eco Styler Gel</span> encima. Sella la crema y bloquea la humedad. Capa fina, no empastar.<br>
+        <strong>C — Estructurado:</strong> <span class="prod-ref" data-prod="rolda">Rolda Hair Molding Cream</span> en húmedo, peinar al estilo.</div>
+        <span class="tag" style="background:var(--c-terra-tint);color:var(--c-terra);border:1px solid var(--c-terra-light);">Siempre en húmedo · Garnier + ECO Styler = anti-frizz máximo · No tocar mientras seca</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DÍAS SIN LAVADO -->
+  <div class="routine-hdr">
+    <div class="routine-icon">🌤️</div>
+    <div>
+      <div class="routine-label">Días Sin Lavado — Refresh</div>
+      <div class="routine-sub">El sudor del gym no requiere shampoo · Solo agua tibia + reactivar</div>
+    </div>
+  </div>
+  <div class="steps reveal-stagger" style="margin-bottom:var(--sp-8);">
+    <div class="step" style="border-color:var(--c-terra-light);background:var(--c-terra-tint);">
+      <div class="step-n" style="background:var(--c-terra);color:white;">R1</div>
+      <div class="step-body">
+        <div class="step-name">Días de gym sin lavado — Enjuague en la ducha</div>
+        <div class="step-desc">En la ducha del gym (días sin shampoo): enjuagar cuero cabelludo con agua tibia. El agua remueve el sudor sin destruir los aceites naturales. Al salir, pelo húmedo: <span class="prod-ref" data-prod="garnier_curl">Garnier Curl Cream</span> distribuido en secciones, scrunch suave. Secar al aire sin tocar.</div>
+        <span class="tag" style="background:var(--c-terra-tint);color:var(--c-terra);border:1px solid var(--c-terra-light);">Solo agua tibia · Sin shampoo · Curl Cream en húmedo al salir</span>
+      </div>
+    </div>
+    <div class="step" style="border-color:var(--c-terra-light);background:var(--c-terra-tint);">
+      <div class="step-n" style="background:var(--c-terra);color:white;">R2</div>
+      <div class="step-body">
+        <div class="step-name">Días de descanso (sin gym) — Refresh en seco</div>
+        <div class="step-desc">Si el pelo amaneció aplastado o con frizz: (1) Palmas mojadas con agua tibia, pasar por el cabello para reactivar el Curl Cream del día anterior. (2) Scrunch suave hacia arriba. (3) Si necesita más: cantidad mínima de <span class="prod-ref" data-prod="garnier_curl">Garnier Curl Cream</span> adicional. Secar sin tocar.</div>
+        <span class="tag" style="background:var(--c-terra-tint);color:var(--c-terra);border:1px solid var(--c-terra-light);">Palmas húmedas · Reactivar crema · Scrunch · Sin mojar todo</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- REGLAS DE ORO -->
+  <div class="callout info" style="margin-top:var(--sp-6);">
+    <span class="callout-icon">📋</span>
+    <div class="callout-body">
+      <div class="callout-title">5 reglas de oro para pelo tipo 3C/4A en el Caribe</div>
+      <p><strong>1. No lavar diario</strong> — 2–3x/sem coordinado con el gym. <strong>2. Siempre estilizar en húmedo.</strong> <strong>3. No tocar mientras seca</strong> — cada toque = frizz. <strong>4. Deep condition 1x/sem</strong> en uno de los días de lavado. <strong>5. Clarificar 1x/mes</strong> para remover buildup del Curl Cream.<br><strong>Bonus:</strong> ECO Styler sobre el Curl Cream sella el rizo en clima tropical. Funda de seda al dormir.</p>
+    </div>
+  </div>
+
+  <!-- ACNE + PELO overlap -->
+  <div class="callout" style="background:#FBF4E8;border-left:3px solid var(--c-gold);margin-top:var(--sp-4);">
+    <span class="callout-icon">⚠️</span>
+    <div class="callout-body">
+      <div class="callout-title" style="color:var(--c-gold);">Intersección pelo-piel: productos capilares y acné</div>
+      <p>Los aceites capilares que corren por la frente y la línea del cabello contribuyen al acné de esa zona. Aplicar Curl Cream y Rolda en el cabello con las manos, sin dejar que gotee a la cara. Si hay acné en la línea del cabello o sien, los productos capilares son el sospechoso #1.</p>
+    </div>
+  </div>
+
+</section>
+
+
+<!-- PIE DE PÁGINA -->
+<div class="doc-footer">
+  <strong class="footer-egg" id="footer-egg" role="button" tabindex="0" aria-label="Toca para un consejo secreto">La consistencia es el único secreto.</strong>
+  <div id="footer-tip" class="footer-tip"></div>
+  Dashboard v24 · Mayo 2026 · Rutina corporal en 3 variantes · Facial + Corporal (con KP) + Cabello + Afeitado · Gym · Sauna · Playa
+</div>
+
+</main>
+
+<!-- ── OVERDRIVE: Scroll progress bar ─────────────── -->
+<div class="progress-bar" id="progress" aria-hidden="true"></div>
+
+<!-- ── OVERDRIVE: Sticky quick-nav ────────────────── -->
+<div class="quick-nav-backdrop" id="quick-nav-backdrop" aria-hidden="true"></div>
+<nav class="quick-nav" aria-label="Acceso rápido" id="quick-nav">
+  <button class="quick-nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="quick-nav" aria-label="Abrir menú de navegación">
+    <span class="quick-nav-toggle-icon" aria-hidden="true"></span>
+  </button>
+  <button class="quick-nav-btn" id="nav-shop" onclick="document.getElementById('rutina-compras').scrollIntoView({behavior:'smooth'})" aria-label="Ir a lista de compras"><span aria-hidden="true">🛒</span> Compras
+  </button>
+  <button class="quick-nav-btn" id="nav-am" onclick="document.getElementById('rutina-am').scrollIntoView({behavior:'smooth'})" aria-label="Ir a rutina de mañana"><span aria-hidden="true">☀️</span> Rutina AM
+  </button>
+  <button class="quick-nav-btn" id="nav-pm" onclick="document.getElementById('rutina-pm').scrollIntoView({behavior:'smooth'})" aria-label="Ir a rutina de noche"><span aria-hidden="true">🌙</span> Rutina PM
+  </button>
+  <button class="quick-nav-btn" id="nav-body" onclick="document.getElementById('rutina-cuerpo').scrollIntoView({behavior:'smooth'})" aria-label="Ir a rutina corporal"><span aria-hidden="true">🚿</span> Cuerpo
+  </button>
+  <button class="quick-nav-btn" id="nav-sit" onclick="document.getElementById('rutina-situacional').scrollIntoView({behavior:'smooth'})" aria-label="Ir a protocolos situacionales"><span aria-hidden="true">⚡</span> Situacional
+  </button>
+  <button class="quick-nav-btn" id="nav-hair" onclick="document.getElementById('rutina-cabello').scrollIntoView({behavior:'smooth'})" aria-label="Ir a protocolo capilar"><span aria-hidden="true">💈</span> Cabello
+  </button>
+</nav>
+
+<script>
+/* ── Scroll progress (JS fallback for non-Chrome) ─── */
+(function() {
+  const bar = document.getElementById('progress');
+  if (!CSS.supports('animation-timeline', 'scroll()') && bar) {
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+      bar.style.width = pct.toFixed(1) + '%';
+    }, { passive: true });
+  }
+})();
+
+/* ── Quick-nav visibility + cover animation pause ─── */
+(function() {
+  const navTargets = document.querySelectorAll('.quick-nav-btn, .quick-nav-toggle');
+  const cover = document.querySelector('.cover');
+  const show = () => navTargets.forEach(b => b.classList.add('visible'));
+  const hide = () => navTargets.forEach(b => b.classList.remove('visible'));
+  const obs = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) {
+      show();
+      cover && cover.classList.add('paused');    /* pause gradient when off-screen */
+    } else {
+      hide();
+      cover && cover.classList.remove('paused'); /* resume when back in view */
+    }
+  }, { threshold: 0.1 });
+  if (cover) obs.observe(cover);
+})();
+
+/* ── Mobile nav: toggle expanded/collapsed + backdrop + dismiss ── */
+(function() {
+  const nav = document.getElementById('quick-nav');
+  const toggle = document.getElementById('nav-toggle');
+  const backdrop = document.getElementById('quick-nav-backdrop');
+  if (!nav || !toggle || !backdrop) return;
+
+  function setOpen(open) {
+    nav.classList.toggle('open', open);
+    backdrop.classList.toggle('show', open);
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.setAttribute('aria-label', open ? 'Cerrar menú de navegación' : 'Abrir menú de navegación');
+  }
+
+  toggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setOpen(!nav.classList.contains('open'));
+  });
+
+  /* Tapping any nav item — close menu (after the smooth scroll starts) */
+  nav.querySelectorAll('.quick-nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      /* small delay so the tap feedback renders before collapse */
+      setTimeout(() => setOpen(false), 120);
+    });
+  });
+
+  /* Tap backdrop or escape closes */
+  backdrop.addEventListener('click', () => setOpen(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('open')) setOpen(false);
+  });
+})();
+
+/* ── Intersection Observer reveals ───────────────── */
+(function() {
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in-view');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.06, rootMargin: '0px 0px -30px 0px' });
+  document.querySelectorAll('.reveal-stagger').forEach(el => obs.observe(el));
+})();
+
+/* ── Magnetic tilt on product cards ──────────────── */
+(function() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (window.matchMedia('(pointer: coarse)').matches) return; // skip touch devices
+  document.querySelectorAll('.product-card').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const r = card.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width  - 0.5) * 7;
+      const y = ((e.clientY - r.top)  / r.height - 0.5) * 5;
+      card.style.transform = `translateY(-3px) rotateX(${-y}deg) rotateY(${x}deg)`;
+      card.style.transition = 'transform .05s linear, box-shadow .25s ease';
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
+      card.style.transition = 'transform .4s cubic-bezier(.22,1,.36,1), box-shadow .25s ease';
+    });
+  });
+})();
+
+/* ── Footer Easter egg ───────────────────────────── */
+(function() {
+  const tips = [
+    'Consejo raro pero real: cambia la funda de la almohada cada 2–3 días. El pelo y la saliva transfieren aceite y bacterias directamente a tu piel cada noche.',
+    'La vitamina C tópica es más estable refrigerada. Si la dejas en el baño húmedo del Caribe, se oxida en semanas.',
+    'El zinc de la dieta también ayuda: semillas de calabaza, carne de res, mariscos. Tu zinc oral + dieta + tópico son tres capas que trabajan juntas.',
+    'El acné en la línea de la mandíbula y el cuello suele ser hormonal. El acné en la frente suele ser del cabello/gorras. Úsalo para rastrear la causa.',
+    'Frotar la toalla en la cara daña la barrera — literalmente rompe las uniones entre células. Un solo pat suave es todo lo que se necesita.',
+  ];
+  const egg = document.getElementById('footer-egg');
+  const tip = document.getElementById('footer-tip');
+  if (!egg || !tip) return;
+  let shown = 0;
+  egg.addEventListener('click', () => triggerEgg());
+  egg.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); triggerEgg(); }
+  });
+  function triggerEgg() {
+    tip.textContent = '💡 ' + tips[shown % tips.length];
+    tip.classList.add('show');
+    shown++;
+    /* mini confetti */
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const colors = ['#B8D4BE','#C4714A','#B8924A','#FFFEFB','#7C9A85'];
+      const rect = egg.getBoundingClientRect();
+      for (let i = 0; i < 18; i++) {
+        const p = document.createElement('div');
+        p.className = 'confetti-piece';
+        p.style.cssText = `
+          left:${rect.left + rect.width/2 + (Math.random()-0.5)*80}px;
+          top:${rect.top - 10}px;
+          background:${colors[i%colors.length]};
+          animation-delay:${Math.random()*0.3}s;
+          animation-duration:${0.6+Math.random()*0.4}s;
+          border-radius:${Math.random()>0.5?'50%':'2px'};
+        `;
+        document.body.appendChild(p);
+        p.addEventListener('animationend', () => p.remove());
+      }
+    }
+  }  /* end triggerEgg */
+})();
+
+/* ════════════════════════════════════════════════════════
+   ⚡ OVERDRIVE — Tactile inventory + Daily ritual
+   ════════════════════════════════════════════════════════ */
+
+/* Tween a number element from current value to target with ease-out-quart.
+   Stays cheap: rAF, no layout thrash, respects reduced-motion. */
+function tweenNumber(el, to, duration = 540) {
+  if (!el) return;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const from = parseInt(el.textContent, 10) || 0;
+  if (reduced || from === to) { el.textContent = to; return; }
+  const start = performance.now();
+  if (el._tween) cancelAnimationFrame(el._tween);
+  function frame(now) {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 4);
+    el.textContent = Math.round(from + (to - from) * eased);
+    if (t < 1) el._tween = requestAnimationFrame(frame);
+    else el._tween = null;
+  }
+  el._tween = requestAnimationFrame(frame);
+}
+
+/* Run a state update inside a View Transition when supported, so styling
+   changes across the document (prod-ref morphs) crossfade smoothly. */
+function withViewTransition(updater) {
+  if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.startViewTransition(updater);
+  } else {
+    updater();
+  }
+}
+
+/* ── Inventory engine — extended with View Transitions and tweens ── */
+(function() {
+  const STORAGE_KEY = 'skincare-inventory-v16';
+
+  function getDefaults() {
+    const defs = {};
+    document.querySelectorAll('.shop-check').forEach(cb => { defs[cb.dataset.prod] = cb.checked; });
+    return defs;
+  }
+  function loadState() {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      const defaults = getDefaults();
+      if (!stored) return defaults;
+      return { ...defaults, ...JSON.parse(stored) };
+    } catch (e) { return getDefaults(); }
+  }
+  function saveState(state) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function updateUI(state, opts = {}) {
+    let have = 0, buy = 0;
+    const missingEssential = [];
+
+    document.querySelectorAll('.shop-check').forEach(cb => {
+      const id = cb.dataset.prod;
+      const owned = state[id] === true;
+      cb.checked = owned;
+      const item = cb.closest('.shop-item');
+      if (item) {
+        item.classList.toggle('checked', owned);
+        if (owned) {
+          have++;
+        } else {
+          buy++;
+          if (item.dataset.essential === 'true') {
+            const nameEl = item.querySelector('.shop-name');
+            if (nameEl) missingEssential.push(nameEl.textContent.trim());
+          }
+        }
+      }
+    });
+
+    document.querySelectorAll('.prod-ref').forEach(ref => {
+      ref.classList.toggle('missing', state[ref.dataset.prod] !== true);
+    });
+
+    /* Stat counters tween instead of snapping */
+    const statHave = document.getElementById('stat-have');
+    const statBuy = document.getElementById('stat-buy');
+    if (opts.initial) {
+      if (statHave) statHave.textContent = have;
+      if (statBuy) statBuy.textContent = buy;
+    } else {
+      tweenNumber(statHave, have);
+      tweenNumber(statBuy, buy);
+      /* Flash the parent stat box for a brief sage/terra glow */
+      const flash = el => {
+        if (!el) return;
+        const parent = el.closest('.shop-stat');
+        if (!parent) return;
+        parent.classList.remove('flash');
+        // force reflow so animation restarts cleanly
+        // eslint-disable-next-line no-unused-expressions
+        parent.offsetWidth;
+        parent.classList.add('flash');
+      };
+      flash(statHave);
+      flash(statBuy);
+    }
+
+    const banner = document.getElementById('missing-banner');
+    const list = document.getElementById('missing-list');
+    if (banner && list) {
+      if (missingEssential.length > 0) {
+        const head = missingEssential.slice(0, 3).join(' · ');
+        const tail = missingEssential.length > 3 ? ` · +${missingEssential.length - 3} más` : '';
+        list.textContent = head + tail;
+        banner.classList.add('show');
+      } else {
+        banner.classList.remove('show');
+      }
+    }
+  }
+
+  /* Init */
+  let state = loadState();
+  updateUI(state, { initial: true });
+
+  document.querySelectorAll('.shop-check').forEach(cb => {
+    cb.addEventListener('change', () => {
+      state[cb.dataset.prod] = cb.checked;
+      saveState(state);
+      /* Card ping for tactile feedback on the item that just changed */
+      const item = cb.closest('.shop-item');
+      if (item) {
+        item.classList.remove('just-toggled');
+        item.offsetWidth;
+        item.classList.add('just-toggled');
+      }
+      /* Wrap the cross-document UI update in a View Transition so the
+         prod-ref morphs across all routines crossfade smoothly. */
+      withViewTransition(() => updateUI(state));
+    });
+  });
+
+  const resetBtn = document.getElementById('shop-reset');
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      if (confirm('¿Reiniciar el inventario? Esto vuelve todo a los valores predeterminados (lo que tenías al abrir el dashboard la primera vez).')) {
+        localStorage.removeItem(STORAGE_KEY);
+        state = getDefaults();
+        withViewTransition(() => updateUI(state));
+      }
+    });
+  }
+})();
+
+/* ════════════════════════════════════════════════════════
+   ⚡ TIME-AWARE NAV — pulse the current routine's nav button
+   ════════════════════════════════════════════════════════ */
+(function() {
+  function applyTimeAwareness() {
+    const hour = new Date().getHours();
+    const navAm = document.getElementById('nav-am');
+    const navPm = document.getElementById('nav-pm');
+    if (!navAm || !navPm) return;
+    /* Quick-nav buttons */
+    navAm.classList.remove('now');
+    navPm.classList.remove('now');
+    /* "Iniciar rutina" CTAs — same time logic, broader surface */
+    const startAm = document.querySelector('.start-routine-btn[data-routine="am"]');
+    const startPm = document.querySelector('.start-routine-btn[data-routine="pm"]');
+    if (startAm) startAm.classList.remove('now');
+    if (startPm) startPm.classList.remove('now');
+    /* AM glow: 5am – 11:59am. PM glow: 6pm – 3:59am.
+       Midday and late-afternoon stay neutral on purpose. */
+    if (hour >= 5 && hour < 12) {
+      navAm.classList.add('now');
+      if (startAm) startAm.classList.add('now');
+    } else if (hour >= 18 || hour < 4) {
+      navPm.classList.add('now');
+      if (startPm) startPm.classList.add('now');
+    }
+  }
+  applyTimeAwareness();
+  /* Recompute every 15 min — no need for visibility events; this is cheap. */
+  setInterval(applyTimeAwareness, 15 * 60 * 1000);
+})();
+
+/* ════════════════════════════════════════════════════════
+   ⚡ EPIDUO PHASE TRACKER — date input → current phase highlight
+   ════════════════════════════════════════════════════════ */
+(function() {
+  const KEY = 'skincare-epiduo-start-v16';
+  const input = document.getElementById('epiduo-start');
+  const clearBtn = document.getElementById('epiduo-clear');
+  const computed = document.getElementById('phase-computed');
+  if (!input) return;
+
+  function phaseForWeeks(w) {
+    if (w < 0) return -1;        // future date — invalid
+    if (w < 2) return 1;          // weeks 0–1 = Sem 1–2
+    if (w < 4) return 2;          // weeks 2–3 = Sem 3–4
+    return 3;                     // weeks 4+  = Sem 5+
+  }
+  const phaseLabels = {
+    1: { name: 'Reintroducción Conservadora', cad: '2 noches/semana' },
+    2: { name: 'Estabilización',              cad: '3–4 noches/semana' },
+    3: { name: 'Mantenimiento Completo',       cad: '4–5 noches/semana' }
+  };
+
+  function render(dateStr) {
+    const cards = document.querySelectorAll('#epiduo-phase-grid .phase-card');
+    cards.forEach(c => c.classList.remove('is-current', 'is-past', 'is-future'));
+
+    if (!dateStr) {
+      computed.innerHTML = 'Marca la fecha y el dashboard te dirá qué fase te toca hoy.';
+      clearBtn.hidden = true;
+      cards.forEach(c => {
+        const p = parseInt(c.dataset.phase, 10);
+        if (p === 0) c.classList.add('is-past');
+      });
+      return;
+    }
+
+    const start = new Date(dateStr + 'T00:00:00');
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    const diffDays = Math.floor((today - start) / (1000*60*60*24));
+    const weeks = Math.floor(diffDays / 7);
+    const currentPhase = phaseForWeeks(weeks);
+
+    if (currentPhase === -1) {
+      computed.innerHTML = `<strong style="color:var(--c-terra);">Esa fecha está en el futuro.</strong>`;
+      clearBtn.hidden = false;
+      return;
+    }
+
+    cards.forEach(c => {
+      const p = parseInt(c.dataset.phase, 10);
+      if (p === 0) c.classList.add('is-past');
+      else if (p < currentPhase) c.classList.add('is-past');
+      else if (p === currentPhase) c.classList.add('is-current');
+      else c.classList.add('is-future');
+    });
+
+    const ph = phaseLabels[currentPhase];
+    const dayWord = diffDays === 1 ? 'día' : 'días';
+    computed.innerHTML = `Llevas <strong>${diffDays} ${dayWord}</strong> · Estás en <strong>${ph.name}</strong> · ${ph.cad}`;
+    clearBtn.hidden = false;
+  }
+
+  /* Load saved start date */
+  const saved = localStorage.getItem(KEY);
+  if (saved) {
+    input.value = saved;
+    render(saved);
+  } else {
+    render(null);
+  }
+
+  input.addEventListener('change', () => {
+    if (input.value) {
+      localStorage.setItem(KEY, input.value);
+      render(input.value);
+    } else {
+      localStorage.removeItem(KEY);
+      render(null);
+    }
+  });
+  clearBtn.addEventListener('click', () => {
+    input.value = '';
+    localStorage.removeItem(KEY);
+    render(null);
+  });
+})();
+
+/* ════════════════════════════════════════════════════════
+   ⚡ WALKTHROUGH ENGINE — fullscreen step-by-step routine
+   ════════════════════════════════════════════════════════ */
+(function() {
+  /* Step types:
+     - active   : the user is doing something (cleansing, applying) — countdown encourages full duration
+     - wait     : just waiting (absorption) — countdown is the whole task
+     - instant  : no timer, just an action ("Listo")
+     A step with `wait` blocks Siguiente until the timer ends.
+     A step with `active` allows skipping (Siguiente enabled immediately, but timer continues).
+     A step with `instant` shows no timer.
+  */
+  const ROUTINES = {
+    am: {
+      title: 'Rutina AM',
+      icon: '☀️',
+      steps: [
+        { name: 'Limpieza', desc: 'CeraVe Foaming Cleanser. Agua tibia, 1–2 bombadas. Movimientos circulares 60 segundos. No frotar fuerte.', sec: 60, type: 'active' },
+        { name: 'Secar con toquecitos', desc: 'Toalla limpia, toquecitos suaves. Sin frotar. Esperar a que la piel quede ligeramente húmeda, no goteando.', sec: 30, type: 'active' },
+        { name: 'Caffeine Solution — bajo los ojos', desc: 'Solo bajo los ojos. Dedo anular, toquecitos suaves, sin frotar. Si notas ardor o picazón en algún momento, suspender.', sec: 20, type: 'active' },
+        { name: 'Aquagel Moisturizer', desc: 'Tamaño guisante en piel ligeramente húmeda. Distribuir uniformemente. Esperar 3 minutos antes del siguiente paso.', sec: 20, type: 'active' },
+        { name: 'Esperar absorción', desc: 'El Aquagel necesita 3 minutos para asentarse. Aprovecha para cepillarte los dientes.', sec: 180, type: 'wait' },
+        { name: 'Niacinamide 10% + Zinc 1%', desc: '3–4 gotas, cara completa. Evitar zona de los ojos. Distribuir con toquecitos.', sec: 25, type: 'active' },
+        { name: 'Esperar absorción', desc: 'La niacinamida absorbe rápido pero el SPF se aplica mejor sobre piel completamente seca.', sec: 90, type: 'wait' },
+        { name: 'Skin1004 Sun Serum SPF50', desc: '¼ cucharadita para cara + orejas + cuello. Frotar bien hasta absorber. Reaplicar al mediodía si estás al sol directo. Al agotarse: pasar al Anthelios Clear Skin SPF60 ya adquirido.', sec: 30, type: 'active' }
+      ],
+      done: 'Cara protegida. A vivir el día.'
+    },
+    pm_epiduo: {
+      title: 'Rutina PM · Noche de Epiduo',
+      icon: '🌙',
+      steps: [
+        { name: 'Limpieza', desc: 'CeraVe Foaming Cleanser. Igual que la mañana — 60 seg agua tibia, secar con toquecitos.', sec: 60, type: 'active' },
+        { name: 'Esperar piel completamente seca', desc: 'Crítico antes del Epiduo. La piel húmeda aumenta la penetración del adapaleno y el riesgo de irritación. Espera hasta que la piel deje de sentirse fría al tacto.', sec: 120, type: 'wait' },
+        { name: 'Aquagel — buffer', desc: 'Capa fina por toda la cara. Buffer que reduce la penetración abrupta del Epiduo. Barrera ya adaptada al Aquagel desde v20 — tolera bien.', sec: 30, type: 'active' },
+        { name: 'Esperar buffer (5–7 min)', desc: 'El Aquagel tiene que asentarse para que el Epiduo penetre gradualmente. No acortes este paso.', sec: 360, type: 'wait' },
+        { name: 'Epiduo (Adapaleno + BPO)', desc: 'Tamaño guisante para toda la cara. Distribución uniforme con dedos limpios. Evitar contorno de ojos (margen 3–4mm), comisuras, fosas nasales. No enjuagar nunca.', sec: 40, type: 'active' },
+        { name: 'Centella — si hay ardor', desc: 'OPCIONAL. Solo si hay ardor o tirantez después del Epiduo. Unas gotas con toquecitos suaves encima. Si no hay molestia, sáltate este paso y duerme.', sec: 20, type: 'instant' }
+      ],
+      done: 'Buenas noches. La piel trabaja sola desde aquí.'
+    },
+    pm_descanso: {
+      title: 'Rutina PM · Noche de Descanso',
+      icon: '💤',
+      steps: [
+        { name: 'Limpieza', desc: 'CeraVe Foaming Cleanser. Igual que siempre.', sec: 60, type: 'active' },
+        { name: 'Secar con toquecitos', desc: 'Toalla limpia, toquecitos suaves. Espera a que la piel quede solo ligeramente húmeda.', sec: 30, type: 'active' },
+        { name: 'Aquagel', desc: 'Capa generosa. Es la función principal de las noches de descanso: hidratar y reforzar la barrera. Si la piel está muy reactiva, unas gotas de Centella debajo del Aquagel.', sec: 30, type: 'active' }
+      ],
+      done: 'La barrera se recupera sola esta noche.'
+    }
+  };
+
+  const overlay   = document.getElementById('walkthrough');
+  const closeBtn  = document.getElementById('walk-close');
+  const stepEl    = document.getElementById('walk-step');
+  const titleEl   = document.getElementById('walk-title');
+  const iconEl    = document.getElementById('walk-icon');
+  const stepNum   = document.getElementById('walk-step-num');
+  const stepTotal = document.getElementById('walk-step-total');
+  const bar       = document.getElementById('walk-bar');
+  const backBtn   = document.getElementById('walk-back');
+  const nextBtn   = document.getElementById('walk-next');
+
+  let currentRoutine = null;
+  let stepIndex = 0;
+  let timerInterval = null;
+  let timerSecondsLeft = 0;
+  let timerWaitBlocking = false;
+
+  function open(routineKey) {
+    if (routineKey === 'pm') {
+      /* PM forks into Epiduo / Descanso — show picker first */
+      showPmPicker();
+      overlay.classList.remove('theme-am', 'theme-pm-epiduo', 'theme-pm-descanso');
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      return;
+    }
+    const r = ROUTINES[routineKey];
+    if (!r) return;
+    currentRoutine = r;
+    stepIndex = 0;
+    titleEl.textContent = r.title;
+    iconEl.textContent = r.icon;
+    overlay.classList.remove('theme-am', 'theme-pm-epiduo', 'theme-pm-descanso');
+    if (routineKey === 'am') overlay.classList.add('theme-am');
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    renderStep();
+  }
+
+  function close() {
+    stopTimer();
+    overlay.classList.remove('open', 'theme-am', 'theme-pm-epiduo', 'theme-pm-descanso');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    currentRoutine = null;
+    stepEl.innerHTML = '';
+  }
+
+  function showPmPicker() {
+    stopTimer();
+    currentRoutine = null;
+    titleEl.textContent = 'Rutina PM';
+    iconEl.textContent = '🌙';
+    stepNum.textContent = '—';
+    stepTotal.textContent = '—';
+    bar.style.width = '0%';
+    backBtn.disabled = true;
+    nextBtn.disabled = true;
+    nextBtn.textContent = 'Elige primero';
+    stepEl.innerHTML = `
+      <div class="walkthrough-tag instant">Elige el modo</div>
+      <div class="walkthrough-step-name">¿Qué noche es hoy?</div>
+      <div class="walkthrough-step-desc">Las noches alternan entre Epiduo y descanso. Elige según tu cadencia actual.</div>
+      <div class="pm-mode-pick">
+        <button class="pm-mode-btn" data-pm-mode="pm_epiduo" type="button" aria-label="Iniciar rutina de noche con Epiduo, 8 pasos, aproximadamente 12 minutos">
+          <span class="pm-mode-btn-emoji" aria-hidden="true">🟢</span>
+          <span class="pm-mode-btn-name">Noche de Epiduo</span>
+          <span class="pm-mode-btn-sub">6 pasos · ~10 min</span>
+        </button>
+        <button class="pm-mode-btn" data-pm-mode="pm_descanso" type="button" aria-label="Iniciar rutina de noche de descanso, 4 pasos, aproximadamente 4 minutos">
+          <span class="pm-mode-btn-emoji" aria-hidden="true">💤</span>
+          <span class="pm-mode-btn-name">Noche de Descanso</span>
+          <span class="pm-mode-btn-sub">3 pasos · ~3 min</span>
+        </button>
+      </div>
+    `;
+    stepEl.querySelectorAll('.pm-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.pmMode;
+        currentRoutine = ROUTINES[mode];
+        stepIndex = 0;
+        titleEl.textContent = currentRoutine.title;
+        iconEl.textContent = currentRoutine.icon;
+        overlay.classList.remove('theme-am', 'theme-pm-epiduo', 'theme-pm-descanso');
+        overlay.classList.add(mode === 'pm_epiduo' ? 'theme-pm-epiduo' : 'theme-pm-descanso');
+        backBtn.disabled = false;
+        nextBtn.disabled = false;
+        nextBtn.textContent = 'Siguiente';
+        renderStep();
+      }, { once: true });
+    });
+  }
+
+  function fmtTime(s) {
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m}:${String(r).padStart(2,'0')}`;
+  }
+
+  function startTimer(seconds, blocking) {
+    stopTimer();
+    timerSecondsLeft = seconds;
+    timerWaitBlocking = !!blocking;
+    const ringFill = stepEl.querySelector('.timer-ring .fill');
+    const textEl   = stepEl.querySelector('.timer-text');
+    const ring     = stepEl.querySelector('.timer-ring');
+    const ringCirc = 175.93;
+    if (ringFill) ringFill.style.strokeDashoffset = '0';
+    if (textEl)   textEl.textContent = fmtTime(timerSecondsLeft);
+    if (blocking) {
+      nextBtn.disabled = true;
+      nextBtn.textContent = 'Esperando…';
+      nextBtn.classList.add('waiting');
+    }
+    const total = seconds;
+    timerInterval = setInterval(() => {
+      timerSecondsLeft -= 1;
+      const elapsed = total - timerSecondsLeft;
+      const pct = elapsed / total;
+      if (ringFill) ringFill.style.strokeDashoffset = String(ringCirc * pct);
+      if (textEl)   textEl.textContent = fmtTime(Math.max(0, timerSecondsLeft));
+      if (ring && timerSecondsLeft <= 5) ring.classList.add('warn');
+      if (timerSecondsLeft <= 0) {
+        stopTimer();
+        if (blocking) {
+          nextBtn.disabled = false;
+          nextBtn.textContent = 'Siguiente';
+          nextBtn.classList.remove('waiting');
+          /* One-shot decisive pulse — clears itself when the keyframes finish */
+          nextBtn.classList.remove('ready-pulse');
+          /* Force reflow so the class can be re-added cleanly */
+          void nextBtn.offsetWidth;
+          nextBtn.classList.add('ready-pulse');
+          nextBtn.addEventListener('animationend', () => {
+            nextBtn.classList.remove('ready-pulse');
+          }, { once: true });
+        }
+        if (textEl) textEl.textContent = '✓';
+      }
+    }, 1000);
+  }
+
+  function stopTimer() {
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = null;
+    timerWaitBlocking = false;
+    if (nextBtn) nextBtn.classList.remove('waiting');
+  }
+
+  function renderStep() {
+    if (!currentRoutine) return;
+    stopTimer();
+    const total = currentRoutine.steps.length;
+    if (stepIndex >= total) {
+      renderDone();
+      return;
+    }
+    const step = currentRoutine.steps[stepIndex];
+    stepNum.textContent = stepIndex + 1;
+    stepTotal.textContent = total;
+    const pct = ((stepIndex) / total) * 100;
+    bar.style.width = pct + '%';
+
+    const tagMap = {
+      active: { cls: 'active', label: 'Acción' },
+      wait:   { cls: 'wait',   label: 'Esperar' },
+      instant:{ cls: 'instant',label: 'Opcional' }
+    };
+    const tag = tagMap[step.type];
+
+    const showTimer = step.type !== 'instant';
+    stepEl.innerHTML = `
+      <div class="walkthrough-tag ${tag.cls}">${tag.label}</div>
+      <div class="walkthrough-step-name">${step.name}</div>
+      <div class="walkthrough-step-desc">${step.desc}</div>
+      ${showTimer ? `
+        <div class="walkthrough-timer active">
+          <div class="timer-ring">
+            <svg viewBox="0 0 64 64">
+              <circle class="track" cx="32" cy="32" r="28"/>
+              <circle class="fill"  cx="32" cy="32" r="28"/>
+            </svg>
+            <div class="timer-text">${fmtTime(step.sec)}</div>
+          </div>
+          <div class="timer-label">
+            ${step.type === 'wait' ? '<strong>Tiempo de espera</strong><br>Aprovecha para hacer otra cosa.' : '<strong>Tiempo recomendado</strong><br>Puedes seguir adelante cuando termines.'}
+          </div>
+        </div>
+      ` : ''}
+    `;
+
+    backBtn.disabled = stepIndex === 0;
+    nextBtn.disabled = false;
+    nextBtn.textContent = (stepIndex === total - 1) ? 'Terminar' : 'Siguiente';
+
+    if (showTimer) {
+      const blocking = step.type === 'wait';
+      startTimer(step.sec, blocking);
+    }
+  }
+
+  function renderDone() {
+    stopTimer();
+    bar.style.width = '100%';
+    stepNum.textContent = currentRoutine.steps.length;
+    stepEl.innerHTML = `
+      <div class="walkthrough-done">
+        <div class="walkthrough-done-mark">✓</div>
+        <div class="walkthrough-done-title">Rutina completa</div>
+        <div class="walkthrough-done-sub">${currentRoutine.done}</div>
+      </div>
+    `;
+    backBtn.disabled = false;
+    nextBtn.textContent = 'Cerrar';
+  }
+
+  /* ── Event wiring ── */
+  document.querySelectorAll('.start-routine-btn').forEach(btn => {
+    btn.addEventListener('click', () => open(btn.dataset.routine));
+  });
+  closeBtn.addEventListener('click', close);
+  overlay.addEventListener('click', (e) => {
+    /* Click on backdrop closes; click on shell does not */
+    if (e.target === overlay) close();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!overlay.classList.contains('open')) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft' && !backBtn.disabled) backBtn.click();
+    else if (e.key === 'ArrowRight' && !nextBtn.disabled) nextBtn.click();
+  });
+  backBtn.addEventListener('click', () => {
+    if (!currentRoutine) return;
+    if (stepIndex > 0) {
+      stepIndex -= 1;
+      renderStep();
+    }
+  });
+  nextBtn.addEventListener('click', () => {
+    if (!currentRoutine) return;
+    /* If on the done screen, the button label is "Cerrar" */
+    if (stepIndex >= currentRoutine.steps.length) { close(); return; }
+    stepIndex += 1;
+    renderStep();
+  });
+})();
+</script>
+
+</body>
+</html>
